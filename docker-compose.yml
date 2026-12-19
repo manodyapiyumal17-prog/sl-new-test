@@ -1,0 +1,18 @@
+services:
+  ceyloncafe:
+    build: .
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DB_PATH: /data/ceyloncafe.sqlite
+      SEED_DEMO_DATA: "false"
+    volumes:
+      - ceyloncafe_data:/data
+    restart: unless-stopped
+
+volumes:
+  ceyloncafe_data:

@@ -1,0 +1,3500 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CeylonCafe LK — Sri Lankan Cafe Directory, 3D Menu & Smart QR Ordering</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Inter Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Three.js (Interactive 3D Product Inspection) & QRCode.js (Printable QR Codes) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            amberGlow: '#f59e0b',
+            espresso: '#181210',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #09090b;
+      color: #f4f4f5;
+      overflow-x: hidden;
+    }
+
+    /* Elevated Multi-Layered Frosted Glassmorphism */
+    .glass-panel {
+      background: linear-gradient(155deg, rgba(39, 39, 42, 0.72) 0%, rgba(15, 15, 18, 0.84) 100%);
+      backdrop-filter: blur(26px) saturate(150%);
+      -webkit-backdrop-filter: blur(26px) saturate(150%);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      box-shadow:
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.16),
+        0 14px 40px -10px rgba(0, 0, 0, 0.65);
+    }
+
+    .glass-card {
+      background: linear-gradient(145deg, rgba(39, 39, 42, 0.64) 0%, rgba(18, 18, 21, 0.85) 100%);
+      backdrop-filter: blur(22px) saturate(145%);
+      -webkit-backdrop-filter: blur(22px) saturate(145%);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow:
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.12),
+        0 10px 28px -12px rgba(0, 0, 0, 0.55);
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .glass-card:hover {
+      border-color: rgba(245, 158, 11, 0.52);
+      transform: translateY(-3px);
+      box-shadow:
+        inset 0 1px 0 0 rgba(251, 191, 36, 0.28),
+        0 18px 36px -12px rgba(245, 158, 11, 0.22);
+    }
+
+    .glass-pill {
+      background: rgba(24, 24, 27, 0.65);
+      backdrop-filter: blur(16px) saturate(140%);
+      -webkit-backdrop-filter: blur(16px) saturate(140%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.1);
+      transition: all 0.2s ease;
+    }
+
+    .glass-pill:hover {
+      background: rgba(255, 255, 255, 0.11);
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .glass-input {
+      background: rgba(9, 9, 11, 0.75);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .glass-input:focus {
+      border-color: rgba(245, 158, 11, 0.75);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.16);
+    }
+
+    /* Ambient Glowing Orbs */
+    .bg-orb-1 {
+      position: fixed;
+      top: -10%;
+      left: -10%;
+      width: 45vw;
+      height: 45vw;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(245, 158, 11, 0.15) 0%, rgba(0, 0, 0, 0) 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .bg-orb-2 {
+      position: fixed;
+      bottom: -15%;
+      right: -10%;
+      width: 50vw;
+      height: 50vw;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.12) 0%, rgba(0, 0, 0, 0) 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(24, 24, 27, 0.4);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(245, 158, 11, 0.65);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    #three-canvas-host {
+      touch-action: none;
+      cursor: grab;
+    }
+    #three-canvas-host:active {
+      cursor: grabbing;
+    }
+
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printable-qr-zone, #printable-qr-zone * {
+        visibility: visible;
+      }
+      #printable-qr-zone {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: #ffffff !important;
+        color: #09090b !important;
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col relative selection:bg-amber-500 selection:text-black">
+  <!-- Ambient Background Orbs -->
+  <div class="bg-orb-1"></div>
+  <div class="bg-orb-2"></div>
+
+  <!-- ===================================================================== -->
+  <!-- TOP NAVIGATION HEADER                                                 -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 glass-panel border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-3">
+      <!-- Brand Logo -->
+      <button onclick="switchView('explore')" class="flex items-center gap-2.5 text-left group focus:outline-none shrink-0">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center text-zinc-950 shadow-lg shadow-amber-500/20 group-hover:scale-105 transition-transform">
+          <i class="fa-solid fa-mug-hot text-lg"></i>
+        </div>
+        <div>
+          <span class="font-extrabold text-base sm:text-lg tracking-tight bg-gradient-to-r from-white via-amber-100 to-amber-400 bg-clip-text text-transparent">CeylonCafe</span>
+          <span class="hidden sm:inline-block ml-1.5 text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30">LK 3D & QR</span>
+        </div>
+      </button>
+
+      <!-- Navigation Switcher + Owner Auth Status -->
+      <div class="flex items-center gap-2">
+        <nav class="flex items-center gap-1 bg-zinc-900/85 p-1 rounded-2xl border border-white/10">
+          <button id="nav-explore" onclick="switchView('explore')" class="px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 bg-amber-500 text-zinc-950 shadow-md">
+            <i class="fa-solid fa-compass"></i>
+            <span>Explore Cafes</span>
+          </button>
+          <button id="nav-owner" onclick="handleOwnerNavClick()" class="px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-zinc-300 hover:text-white transition-all flex items-center gap-1.5 relative">
+            <i class="fa-solid fa-store"></i>
+            <span>Shop Owner Portal</span>
+            <span id="owner-order-badge" class="hidden w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+          </button>
+        </nav>
+
+        <button id="header-auth-btn" onclick="openOwnerAuthModal('login')" class="hidden md:flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-amber-300 transition">
+          <i class="fa-solid fa-key"></i>
+          <span id="header-auth-label">Owner Sign In</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN CONTENT WORKSPACE                                                -->
+  <!-- ===================================================================== -->
+  <main class="flex-grow relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- =================================================================== -->
+    <!-- VIEW 1: CUSTOMER DISCOVERY PORTAL (EXPLORE CAFES)                   -->
+    <!-- =================================================================== -->
+    <section id="view-explore" class="space-y-8">
+      <!-- Hero Banner -->
+      <div class="glass-panel rounded-3xl p-6 sm:p-10 relative overflow-hidden">
+        <div class="absolute right-0 top-0 w-72 h-72 bg-amber-500/10 rounded-full blur-3xl -mr-16 -mt-16 pointer-events-none"></div>
+        <div class="max-w-3xl space-y-4 relative z-10">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-medium text-amber-300">
+            <i class="fa-solid fa-cube text-amber-400"></i>
+            <span>Sri Lankan Cafe Directory • 360° 3D Menu • Smart Table QR</span>
+          </div>
+          <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">
+            Find your next favorite <span class="text-amber-400">coffee spot</span> across Sri Lanka.
+          </h1>
+          <p class="text-zinc-400 text-sm sm:text-base max-w-2xl">
+            Explore verified cafes across Sri Lanka, inspect dishes in interactive 3D, snap photos with shop watermarks, or scan a table QR code to order straight from your seat.
+          </p>
+
+          <!-- Search & Near Me Bar -->
+          <div class="pt-2 flex flex-col sm:flex-row gap-3">
+            <div class="relative flex-grow">
+              <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400"></i>
+              <input
+                type="text"
+                id="search-input"
+                oninput="handleSearchAndFilter()"
+                placeholder="Search cafes, coffee, Kandy, Colombo, Galle, pastries..."
+                class="w-full pl-11 pr-4 py-3.5 rounded-2xl glass-input text-sm text-white placeholder-zinc-500 focus:outline-none transition"
+              />
+            </div>
+            <button onclick="simulateNearMe()" class="px-5 py-3.5 rounded-2xl glass-pill text-sm font-semibold text-white flex items-center justify-center gap-2 transition shrink-0">
+              <i class="fa-solid fa-location-crosshairs text-amber-400"></i>
+              <span>Near Me (Kandy)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- City Filter Pills -->
+        <div class="mt-6 pt-5 border-t border-white/10 flex items-center gap-2 overflow-x-auto no-scrollbar relative z-10" id="city-pills-container">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Results Count & Quick QR Demo Banner -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 id="explore-heading" class="text-xl font-bold text-white">All Listed Cafes in Sri Lanka</h2>
+          <p id="explore-subheading" class="text-xs text-zinc-400">Showing all verified partner cafes</p>
+        </div>
+        <button onclick="openCafeProfile(state.cafes[0].id, 'T-04')" class="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-500/20 to-teal-500/20 hover:from-emerald-500/30 hover:to-teal-500/30 border border-emerald-500/40 text-emerald-300 text-xs sm:text-sm font-semibold flex items-center gap-2 transition self-start sm:self-auto">
+          <i class="fa-solid fa-qrcode"></i>
+          <span>Demo: Simulate Table 04 QR Scan</span>
+        </button>
+      </div>
+
+      <!-- Cafe Cards Grid -->
+      <div id="cafes-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 2: CAFE PROFILE, SMART QR ORDERING, 3D MENU & PHOTO STUDIO     -->
+    <!-- =================================================================== -->
+    <section id="view-cafe-profile" class="hidden space-y-6">
+      <!-- Top Back Bar -->
+      <div class="flex items-center justify-between gap-4">
+        <button onclick="switchView('explore')" class="px-4 py-2.5 rounded-2xl glass-panel hover:bg-white/10 text-sm font-medium text-zinc-200 flex items-center gap-2 transition">
+          <i class="fa-solid fa-arrow-left"></i>
+          <span>Back to All Cafes</span>
+        </button>
+        <div class="text-xs text-zinc-400 hidden sm:block font-mono" id="profile-url-preview">
+          ?cafe=kandy-lakeview-brew&table=T-04
+        </div>
+      </div>
+
+      <!-- Smart QR Table Detection Banner -->
+      <div id="qr-table-banner" class="rounded-3xl p-4 sm:p-5 bg-gradient-to-r from-emerald-950/90 via-zinc-900/90 to-amber-950/80 border border-emerald-500/40 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-lg">
+        <div class="flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-400 shrink-0">
+            <i class="fa-solid fa-qrcode text-xl"></i>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2 py-0.5 rounded-md bg-emerald-500 text-zinc-950 text-[10px] font-extrabold uppercase tracking-wider">Smart QR Active</span>
+              <span id="qr-status-text" class="text-sm sm:text-base font-bold text-white">Table T-04 Detected via QR Scan</span>
+            </div>
+            <p id="qr-welcome-subtext" class="text-xs text-zinc-300 mt-0.5">Inspect items in 3D, add to cart, and send your table order via WhatsApp or SMS.</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 self-end lg:self-center">
+          <label for="table-selector" class="text-xs text-zinc-400 font-medium">Active Table:</label>
+          <select id="table-selector" onchange="changeSelectedTable(this.value)" class="px-3.5 py-2 rounded-xl bg-zinc-950 border border-white/20 text-sm font-bold text-amber-400 focus:outline-none">
+            <!-- Populated dynamically from cafe tables -->
+          </select>
+        </div>
+      </div>
+
+      <!-- Cafe Hero Profile Header -->
+      <div id="cafe-profile-header" class="glass-panel rounded-3xl overflow-hidden">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Profile Sub-Tabs & Quick Modal Triggers -->
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3">
+        <div class="flex items-center gap-2 sm:gap-3 overflow-x-auto no-scrollbar">
+          <button id="tab-menu-btn" onclick="switchProfileSubTab('menu')" class="px-4 sm:px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-amber-500 text-zinc-950 transition whitespace-nowrap">
+            <i class="fa-solid fa-cube mr-1.5"></i> Digital Menu & 3D View
+          </button>
+          <button id="tab-studio-btn" onclick="switchProfileSubTab('studio')" class="px-4 sm:px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-white/5 text-zinc-300 hover:bg-white/10 transition whitespace-nowrap">
+            <i class="fa-solid fa-camera-retro mr-1.5 text-emerald-400"></i> Snap & Share Studio
+          </button>
+          <button id="tab-reviews-btn" onclick="switchProfileSubTab('reviews')" class="px-4 sm:px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-white/5 text-zinc-300 hover:bg-white/10 transition whitespace-nowrap">
+            <i class="fa-solid fa-star mr-1.5 text-amber-400"></i> Customer Reviews (<span id="review-count-tab">0</span>)
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="openSnapStudioModal()" class="px-3.5 py-2 rounded-xl glass-pill text-xs font-bold text-emerald-300 flex items-center gap-1.5">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Pop-Out Studio Modal
+          </button>
+          <button onclick="openPlaceReviewModal()" class="px-3.5 py-2 rounded-xl glass-pill text-xs font-bold text-amber-300 flex items-center gap-1.5">
+            <i class="fa-solid fa-pen-to-square"></i> Write Review Modal
+          </button>
+        </div>
+      </div>
+
+      <!-- SUB-TAB 1: DIGITAL MENU -->
+      <div id="profile-subtab-menu" class="space-y-6">
+        <div id="menu-category-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div id="cafe-menu-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- SUB-TAB 2: SNAP & SHARE SOCIAL PHOTO STUDIO -->
+      <div id="profile-subtab-studio" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 glass-panel rounded-3xl p-6 space-y-5 h-fit">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[11px] font-bold">Branded Watermark Studio</span>
+            <h3 class="text-xl font-extrabold text-white mt-1.5">Snap & Share Your Cafe Moment</h3>
+            <p class="text-xs text-zinc-400 mt-1">Take a live camera photo or upload a picture. The cafe's custom watermark and badge are stamped automatically.</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <button onclick="startStudioCamera()" class="py-3 px-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-extrabold text-xs flex items-center justify-center gap-2 transition">
+              <i class="fa-solid fa-video"></i>
+              <span>Open Camera</span>
+            </button>
+            <label class="py-3 px-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-bold text-xs flex items-center justify-center gap-2 transition cursor-pointer">
+              <i class="fa-solid fa-upload text-amber-400"></i>
+              <span>Upload Photo</span>
+              <input type="file" id="studio-file-input" accept="image/*" onchange="handleStudioFileUpload(event)" class="hidden" />
+            </label>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <button id="capture-photo-btn" onclick="captureCameraFrame()" class="hidden py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-extrabold text-xs flex items-center justify-center gap-2 transition">
+              <i class="fa-solid fa-camera"></i>
+              <span>Capture Frame</span>
+            </button>
+            <button id="flip-camera-btn" onclick="flipStudioCamera()" class="hidden py-3 rounded-2xl bg-white/10 hover:bg-white/15 text-white font-bold text-xs flex items-center justify-center gap-2 transition">
+              <i class="fa-solid fa-camera-rotate"></i>
+              <span>Flip Camera</span>
+            </button>
+          </div>
+
+          <div class="space-y-3 pt-2 border-t border-white/10">
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-semibold text-zinc-300 mb-1">Photo Filter</label>
+                <select id="studio-filter" onchange="renderStudioCanvas()" class="w-full px-3 py-2.5 rounded-xl bg-zinc-900 border border-white/15 text-xs text-white focus:outline-none focus:border-amber-400">
+                  <option value="none">Warm Natural</option>
+                  <option value="contrast(1.12) saturate(1.25)">Vibrant Coffee Pop</option>
+                  <option value="sepia(0.28) contrast(1.06)">Golden Ceylon Film</option>
+                  <option value="brightness(1.06) saturate(1.15)">Crisp Daylight</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-zinc-300 mb-1">Watermark Opacity</label>
+                <input type="range" id="studio-wm-opacity" min="0.35" max="1" step="0.05" value="0.9" oninput="renderStudioCanvas()" class="w-full mt-2.5 accent-amber-500" />
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs text-zinc-300">
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" id="studio-show-table-badge" checked onchange="renderStudioCanvas()" class="rounded accent-amber-500" />
+                <span>Include Table Badge (<span id="studio-table-badge-label">T-04</span>)</span>
+              </label>
+              <button type="button" onclick="shuffleSocialCaption()" class="text-amber-400 hover:underline font-bold">
+                <i class="fa-solid fa-shuffle mr-1"></i>Shuffle Caption
+              </button>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-zinc-300 mb-1">Custom Caption Overlay</label>
+              <input type="text" id="studio-caption" oninput="renderStudioCanvas()" placeholder="Sipping & vibing at the cafe..." class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/15 text-xs text-white focus:outline-none focus:border-amber-400" />
+            </div>
+          </div>
+
+          <div class="space-y-2.5 pt-2">
+            <button onclick="downloadStampedPhoto()" class="w-full py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition shadow-lg shadow-emerald-500/20">
+              <i class="fa-solid fa-download"></i>
+              <span>Save Watermarked Photo</span>
+            </button>
+            <div class="grid grid-cols-3 gap-2">
+              <button onclick="shareSocialPlatform('direct')" class="py-2 px-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-bold text-white flex items-center justify-center gap-1 transition">
+                <i class="fa-solid fa-share-nodes text-amber-400"></i> Direct
+              </button>
+              <button onclick="shareSocialPlatform('whatsapp')" class="py-2 px-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-bold text-emerald-300 flex items-center justify-center gap-1 transition">
+                <i class="fa-brands fa-whatsapp"></i> WhatsApp
+              </button>
+              <button onclick="shareSocialPlatform('instagram')" class="py-2 px-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-bold text-pink-300 flex items-center justify-center gap-1 transition">
+                <i class="fa-brands fa-instagram"></i> Insta
+              </button>
+              <button onclick="shareSocialPlatform('facebook')" class="py-2 px-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-bold text-sky-300 flex items-center justify-center gap-1 transition">
+                <i class="fa-brands fa-facebook"></i> Facebook
+              </button>
+              <button onclick="shareSocialPlatform('tiktok')" class="py-2 px-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-bold text-teal-300 flex items-center justify-center gap-1 transition">
+                <i class="fa-brands fa-tiktok"></i> TikTok
+              </button>
+              <button onclick="shareSocialPlatform('x')" class="py-2 px-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-bold text-zinc-200 flex items-center justify-center gap-1 transition">
+                <i class="fa-brands fa-x-twitter"></i> X
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 glass-panel rounded-3xl p-5 sm:p-6 flex flex-col items-center justify-center space-y-4">
+          <div class="w-full flex items-center justify-between text-xs text-zinc-400">
+            <span class="font-semibold text-white"><i class="fa-solid fa-wand-magic-sparkles text-amber-400 mr-1.5"></i>Live Watermarked Preview</span>
+            <span id="studio-watermark-badge-info" class="text-[11px] text-emerald-400">Watermark Active</span>
+          </div>
+
+          <video id="studio-video" autoplay playsinline class="hidden w-full max-w-md rounded-2xl border border-amber-400/40"></video>
+
+          <canvas id="studio-canvas" width="720" height="540" class="w-full max-w-xl rounded-2xl border border-white/15 shadow-2xl bg-zinc-900"></canvas>
+
+          <p id="studio-generated-caption" class="text-xs text-zinc-300 italic text-center max-w-md">
+            "Coffee hits different in Sri Lanka ☕✨ #CeylonCafe"
+          </p>
+        </div>
+      </div>
+
+      <!-- SUB-TAB 3: CUSTOMER REVIEWS -->
+      <div id="profile-subtab-reviews" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="glass-panel rounded-3xl p-6 h-fit space-y-4">
+          <h3 class="text-lg font-bold text-white">Write a Cafe Review</h3>
+          <p class="text-xs text-zinc-400">Share your thoughts on the coffee, food, vibe, and QR ordering service.</p>
+          <form onsubmit="submitCafeReview(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Your Name</label>
+              <input type="text" id="review-author" required placeholder="e.g., Kasun Perera" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/15 text-sm text-white focus:outline-none focus:border-amber-400" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Rating</label>
+              <div class="flex items-center gap-2" id="star-rating-picker">
+                <button type="button" onclick="setReviewRating(1)" class="star-pick text-2xl text-amber-400"><i class="fa-solid fa-star"></i></button>
+                <button type="button" onclick="setReviewRating(2)" class="star-pick text-2xl text-amber-400"><i class="fa-solid fa-star"></i></button>
+                <button type="button" onclick="setReviewRating(3)" class="star-pick text-2xl text-amber-400"><i class="fa-solid fa-star"></i></button>
+                <button type="button" onclick="setReviewRating(4)" class="star-pick text-2xl text-amber-400"><i class="fa-solid fa-star"></i></button>
+                <button type="button" onclick="setReviewRating(5)" class="star-pick text-2xl text-amber-400"><i class="fa-solid fa-star"></i></button>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Highlight Tag</label>
+              <select id="review-highlight" class="w-full px-3.5 py-2 rounded-xl bg-zinc-900 border border-white/15 text-xs text-white focus:outline-none focus:border-amber-400">
+                <option value="Specialty Coffee">Specialty Coffee</option>
+                <option value="Scenic View">Scenic View</option>
+                <option value="Fast QR Service">Fast QR Service</option>
+                <option value="Work Friendly">Work Friendly</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Comment</label>
+              <textarea id="review-comment" rows="3" required placeholder="Great ambiance and amazing cappuccino..." class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/15 text-sm text-white focus:outline-none focus:border-amber-400"></textarea>
+            </div>
+            <button type="submit" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-sm transition shadow-lg shadow-amber-500/20">
+              Post Review
+            </button>
+          </form>
+        </div>
+
+        <div class="lg:col-span-2 space-y-4" id="cafe-reviews-list">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 3: SHOP OWNER PORTAL (ISOLATED ACCOUNT, ORDERS, MENU, QR, CRM)  -->
+    <!-- =================================================================== -->
+    <section id="view-owner" class="hidden space-y-6">
+      <!-- PIN Lock Screen -->
+      <div id="owner-pin-lock" class="hidden glass-panel rounded-3xl p-8 max-w-md mx-auto text-center space-y-4">
+        <div class="w-14 h-14 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center mx-auto text-2xl">
+          <i class="fa-solid fa-lock"></i>
+        </div>
+        <h2 class="text-xl font-extrabold text-white">Owner Portal PIN Lock</h2>
+        <p class="text-xs text-zinc-400">Enter your 4-digit shop PIN to unlock live orders, CRM, and menu settings.</p>
+        <input type="password" id="owner-pin-input" maxlength="4" inputmode="numeric" placeholder="••••" class="w-36 mx-auto block text-center tracking-[0.5em] text-xl font-black px-4 py-3 rounded-2xl bg-zinc-900 border border-white/20 text-amber-400 focus:outline-none focus:border-amber-400" />
+        <button onclick="unlockOwnerWithPin()" class="px-6 py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-extrabold text-sm transition">
+          Unlock Dashboard
+        </button>
+      </div>
+
+      <!-- Main Owner Dashboard Content -->
+      <div id="owner-dashboard-content" class="space-y-6">
+        <div class="glass-panel rounded-3xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-400 text-xs font-bold uppercase tracking-wider">Isolated Merchant Workspace</span>
+              <span id="owner-account-badge" class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-semibold"></span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-white" id="owner-portal-title">Shop Owner Control Center</h1>
+            <p class="text-xs sm:text-sm text-zinc-400 max-w-2xl">
+              Your cafe's menu, 3D textures, table QR codes, service charge %, photo watermark, live orders, and customer CRM are strictly isolated to your account.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5 bg-zinc-900/90 p-3 rounded-2xl border border-white/10">
+            <button onclick="openOwnerAuthModal('signup')" class="px-3.5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-extrabold text-xs flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-user-plus"></i>
+              <span>Sign Up New Cafe</span>
+            </button>
+            <button onclick="openOwnerAuthModal('login')" class="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold text-xs flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-right-to-bracket"></i>
+              <span>Switch / Log In</span>
+            </button>
+            <button onclick="logoutOwnerAccount()" class="px-3.5 py-2.5 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-red-300 font-bold text-xs flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-right-from-bracket"></i>
+              <span>Log Out</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Owner Sub-Tabs -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <button id="owner-tab-orders" onclick="switchOwnerTab('orders')" class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-amber-500 text-zinc-950 flex items-center gap-2 shrink-0">
+            <i class="fa-solid fa-bell-concierge"></i>
+            <span>Live Table Orders</span>
+            <span id="live-orders-count" class="px-2 py-0.5 rounded-full bg-zinc-950 text-amber-400 text-xs">0</span>
+          </button>
+          <button id="owner-tab-menu" onclick="switchOwnerTab('menu')" class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-white/5 text-zinc-300 hover:bg-white/10 flex items-center gap-2 shrink-0">
+            <i class="fa-solid fa-cube"></i>
+            <span>Menu & 3D Assets</span>
+          </button>
+          <button id="owner-tab-tables" onclick="switchOwnerTab('tables')" class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-white/5 text-zinc-300 hover:bg-white/10 flex items-center gap-2 shrink-0">
+            <i class="fa-solid fa-qrcode"></i>
+            <span>Tables & QR Codes</span>
+          </button>
+          <button id="owner-tab-settings" onclick="switchOwnerTab('settings')" class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-white/5 text-zinc-300 hover:bg-white/10 flex items-center gap-2 shrink-0">
+            <i class="fa-solid fa-sliders"></i>
+            <span>Branding, Service % & Watermark</span>
+          </button>
+          <button id="owner-tab-crm" onclick="switchOwnerTab('crm')" class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-white/5 text-zinc-300 hover:bg-white/10 flex items-center gap-2 shrink-0">
+            <i class="fa-solid fa-users"></i>
+            <span>Customer CRM</span>
+          </button>
+          <button id="owner-tab-reviews" onclick="switchOwnerTab('reviews')" class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-white/5 text-zinc-300 hover:bg-white/10 flex items-center gap-2 shrink-0">
+            <i class="fa-solid fa-comments"></i>
+            <span>Reviews</span>
+          </button>
+        </div>
+
+        <!-- OWNER PANEL 1: LIVE TABLE ORDERS -->
+        <div id="owner-panel-orders" class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-bold text-white">Incoming Table Orders</h3>
+            <span class="text-xs text-zinc-400">Real-time queue for your cafe only</span>
+          </div>
+          <div id="owner-orders-list" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- OWNER PANEL 2: MENU & 3D ASSETS MANAGER -->
+        <div id="owner-panel-menu" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 glass-panel rounded-3xl p-6 h-fit space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 id="menu-form-title" class="text-lg font-bold text-white">Add Menu Item</h3>
+              <button type="button" id="cancel-edit-menu-btn" onclick="cancelEditMenuItem()" class="hidden text-xs text-amber-400 hover:underline">Cancel Edit</button>
+            </div>
+            <form onsubmit="saveOwnerMenuItem(event)" class="space-y-3">
+              <input type="hidden" id="edit-menu-item-id" value="" />
+              <div>
+                <label class="block text-xs font-semibold text-zinc-300 mb-1">Item Name *</label>
+                <input type="text" id="menu-item-name" required placeholder="e.g., Ceylon Cardamom Cold Brew" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/15 text-sm text-white focus:outline-none focus:border-amber-400" />
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-zinc-300 mb-1">Category *</label>
+                  <select id="menu-item-category" class="w-full px-3 py-2.5 rounded-xl bg-zinc-900 border border-white/15 text-xs sm:text-sm text-white focus:outline-none focus:border-amber-400">
+                    <option value="Coffee & Espresso">Coffee & Espresso</option>
+                    <option value="Sri Lankan Snacks & Pastries">Sri Lankan Snacks & Pastries</option>
+                    <option value="Signatures & Desserts">Signatures & Desserts</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-zinc-300 mb-1">Price (LKR) *</label>
+                  <input type="number" id="menu-item-price" required min="50" step="10" placeholder="950" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/15 text-sm text-white focus:outline-none focus:border-amber-400" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-zinc-300 mb-1">Description *</label>
+                <textarea id="menu-item-desc" rows="2" required placeholder="Rich cold-steeped coffee with aromatic Ceylon cardamom..." class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/15 text-sm text-white focus:outline-none focus:border-amber-400"></textarea>
+              </div>
+
+              <div class="space-y-1.5">
+                <label class="block text-xs font-semibold text-zinc-300">Main Photo (URL or Upload)</label>
+                <input type="text" id="menu-item-image" placeholder="https://..." class="w-full px-3.5 py-2 rounded-xl bg-zinc-900 border border-white/15 text-xs text-white focus:outline-none focus:border-amber-400" />
+                <input type="file" accept="image/*" onchange="handleAssetFileUpload(event, 'menu-item-image')" class="block w-full text-[11px] text-zinc-400 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-white/10 file:text-amber-300 hover:file:bg-white/20" />
+              </div>
+
+              <div class="space-y-1.5 p-3 rounded-2xl bg-zinc-900/80 border border-amber-500/20">
+                <label class="block text-xs font-bold text-amber-400"><i class="fa-solid fa-cube mr-1"></i>Custom 3D Rotate Texture / Wrap & Shape</label>
+                <div class="grid grid-cols-2 gap-2">
+                  <select id="menu-item-3d-shape" class="px-2.5 py-2 rounded-xl bg-zinc-950 border border-white/15 text-xs text-white focus:outline-none">
+                    <option value="cup">Cup / Cylinder (3D)</option>
+                    <option value="sphere">Orb / Tart Sphere (3D)</option>
+                    <option value="box">Pastry Box / Cube (3D)</option>
+                  </select>
+                  <input type="text" id="menu-item-3d-texture" placeholder="Texture URL or upload" class="px-3 py-2 rounded-xl bg-zinc-950 border border-white/15 text-xs text-white focus:outline-none focus:border-amber-400" />
+                </div>
+                <input type="file" accept="image/*" onchange="handleAssetFileUpload(event, 'menu-item-3d-texture')" class="block w-full text-[11px] text-zinc-400 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-amber-500/20 file:text-amber-300" />
+              </div>
+
+              <div class="space-y-1.5">
+                <label class="block text-xs font-semibold text-zinc-300"><i class="fa-solid fa-video mr-1 text-emerald-400"></i>Item Video URL or Upload (Optional)</label>
+                <input type="text" id="menu-item-video" placeholder="https://...mp4 or upload short clip" class="w-full px-3.5 py-2 rounded-xl bg-zinc-900 border border-white/15 text-xs text-white focus:outline-none focus:border-amber-400" />
+                <input type="file" accept="video/*" onchange="handleAssetFileUpload(event, 'menu-item-video')" class="block w-full text-[11px] text-zinc-400 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-white/10 text-zinc-300" />
+              </div>
+
+              <button type="submit" id="menu-submit-btn" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-extrabold text-sm transition">
+                + Save Menu Item
+              </button>
+            </form>
+          </div>
+
+          <div class="lg:col-span-7 space-y-3" id="owner-menu-list">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- OWNER PANEL 3: TABLES & PRINTABLE QR GENERATOR -->
+        <div id="owner-panel-tables" class="hidden space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-4 glass-panel rounded-3xl p-6 h-fit space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 id="table-form-title" class="text-lg font-bold text-white">Add / Customize Table</h3>
+                <button type="button" id="cancel-edit-table-btn" onclick="cancelEditTable()" class="hidden text-xs text-amber-400 hover:underline">Cancel</button>
+              </div>
+              <form onsubmit="saveCafeTableProfile(event)" class="space-y-3">
+                <input type="hidden" id="edit-table-original-code" value="" />
+                <div>
+                  <label class="block text-xs font-semibold text-zinc-300 mb-1">Table Code *</label>
+                  <input type="text" id="new-table-code" required placeholder="e.g., T-07 or VIP-1" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/15 text-sm text-white focus:outline-none focus:border-amber-400" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-zinc-300 mb-1">Zone / Seating Area</label>
+                  <input type="text" id="new-table-zone" placeholder="e.g., Balcony View, Garden, AC Hall" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/15 text-sm text-white focus:outline-none focus:border-amber-400" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-zinc-300 mb-1">Custom Welcome Note</label>
+                  <input type="text" id="new-table-note" placeholder="Enjoy the view! Order directly from your seat." class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/15 text-sm text-white focus:outline-none focus:border-amber-400" />
+                </div>
+                <button type="submit" id="table-submit-btn" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-extrabold text-sm transition">
+                  + Create Table QR
+                </button>
+              </form>
+
+              <button onclick="window.print()" class="w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold text-xs flex items-center justify-center gap-2 transition">
+                <i class="fa-solid fa-print"></i> Print All Table QR Cards
+              </button>
+            </div>
+
+            <div id="printable-qr-zone" class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <!-- Populated dynamically with QRCode.js -->
+            </div>
+          </div>
+        </div>
+
+        <!-- OWNER PANEL 4: BRANDING, SERVICE CHARGE % & WATERMARK CUSTOMIZER -->
+        <div id="owner-panel-settings" class="hidden glass-panel rounded-3xl p-6 sm:p-8 max-w-3xl">
+          <h3 class="text-xl font-extrabold text-white mb-1">Shop Branding, Service Charge % & Watermark</h3>
+          <p class="text-xs text-zinc-400 mb-6">Configure how your cafe appears in the directory, how checkout totals calculate service charge, and how photos are stamped in Snap & Share Studio.</p>
+
+          <form onsubmit="saveOwnerSettings(event)" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-zinc-300 mb-1">Cafe Name *</label>
+                <input type="text" id="set-cafe-name" required class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/15 text-sm text-white focus:outline-none focus:border-amber-400" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-zinc-300 mb-1">City *</label>
+                <select id="set-cafe-city" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/15 text-sm text-white focus:outline-none focus:border-amber-400">
+                  <option value="Kandy">Kandy</option>
+                  <option value="Colombo">Colombo</option>
+                  <option value="Galle">Galle</option>
+                  <option value="Nuwara Eliya">Nuwara Eliya</option>
+                  <option value="Ella">Ella</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-zinc-300 mb-1">WhatsApp / SMS Number *</label>
+                <input type="text" id="set-cafe-phone" required class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/15 text-sm text-white focus:outline-none focus:border-amber-400" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-zinc-300 mb-1">Service Charge (%)</label>
+                <input type="number" id="set-service-charge" min="0" max="30" step="0.5" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/15 text-sm text-amber-400 font-bold focus:outline-none focus:border-amber-400" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-zinc-300 mb-1">4-Digit Portal PIN (Optional)</label>
+                <input type="text" id="set-owner-pin" maxlength="4" placeholder="e.g., 1234" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/15 text-sm text-white focus:outline-none focus:border-amber-400" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-zinc-300 mb-1">Photo Watermark Label</label>
+                <input type="text" id="set-watermark-text" placeholder="e.g., Kandy Lakeview Brew • Ceylon" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/15 text-sm text-white focus:outline-none focus:border-amber-400" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-zinc-300 mb-1">Watermark Position</label>
+                <select id="set-watermark-pos" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/15 text-sm text-white focus:outline-none focus:border-amber-400">
+                  <option value="bottom-right">Bottom Right Corner</option>
+                  <option value="bottom-left">Bottom Left Corner</option>
+                  <option value="top-right">Top Right Corner</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-zinc-300 mb-1">Cover Photo Preset</label>
+                <select id="set-cover-preset" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/15 text-xs text-white focus:outline-none focus:border-amber-400">
+                  <option value="https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=1000&q=80">Warm Cafe Bar</option>
+                  <option value="https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=1000&q=80">Specialty Roastery</option>
+                  <option value="https://images.unsplash.com/photo-1559925393-8be0ec4767c8?auto=format&fit=crop&w=1000&q=80">Courtyard Lounge</option>
+                  <option value="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1000&q=80">Highland Brew</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-zinc-300 mb-1">Cafe Description *</label>
+              <textarea id="set-cafe-desc" rows="2" required class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/15 text-sm text-white focus:outline-none focus:border-amber-400"></textarea>
+            </div>
+
+            <button type="submit" class="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-extrabold text-sm transition">
+              Save Cafe Settings
+            </button>
+          </form>
+        </div>
+
+        <!-- OWNER PANEL 5: CUSTOMER CRM -->
+        <div id="owner-panel-crm" class="hidden glass-panel rounded-3xl p-6 space-y-4">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-lg font-bold text-white">Customer CRM & Order History</h3>
+              <p class="text-xs text-zinc-400">Automatically logs customers who check out via Smart QR Table Ordering.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input type="text" id="crm-search-input" oninput="renderOwnerCrm()" placeholder="Search name or phone..." class="px-3 py-2 rounded-xl bg-zinc-900 border border-white/15 text-xs text-white focus:outline-none" />
+              <input type="text" id="crm-promo-text" value="Enjoy 10% off your next visit!" class="px-3 py-2 rounded-xl bg-zinc-900 border border-white/15 text-xs text-amber-200 focus:outline-none" />
+              <button onclick="exportCrmCsv()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-extrabold text-xs flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-file-csv"></i> Export CSV
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-white/10 text-zinc-400 text-xs uppercase">
+                  <th class="py-3 px-3">Customer</th>
+                  <th class="py-3 px-3">Phone</th>
+                  <th class="py-3 px-3">Orders</th>
+                  <th class="py-3 px-3">Total Spend</th>
+                  <th class="py-3 px-3">Follow-Up</th>
+                </tr>
+              </thead>
+              <tbody id="owner-crm-tbody" class="divide-y divide-white/5">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- OWNER PANEL 6: REVIEWS MODERATION -->
+        <div id="owner-panel-reviews" class="hidden glass-panel rounded-3xl p-6 space-y-4">
+          <h3 class="text-lg font-bold text-white">Cafe Reviews Moderation</h3>
+          <div id="owner-reviews-list" class="space-y-3">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- FLOATING CART PILL (CAFE PROFILE)                                      -->
+  <!-- ===================================================================== -->
+  <div id="floating-cart-bar" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-40 w-[92%] max-w-lg">
+    <button onclick="openCheckoutModal()" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-zinc-950 font-extrabold shadow-2xl shadow-amber-500/30 flex items-center justify-between transition transform hover:scale-[1.01]">
+      <div class="flex items-center gap-3">
+        <span id="floating-cart-count" class="w-7 h-7 rounded-xl bg-zinc-950 text-amber-400 text-xs flex items-center justify-center font-black">0</span>
+        <span class="text-sm">View Order & Checkout</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="floating-cart-total" class="text-sm font-black">Rs. 0</span>
+        <i class="fa-solid fa-chevron-up text-xs"></i>
+      </div>
+    </button>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: INTERACTIVE 3D PRODUCT INSPECTION MODAL (THREE.JS)           -->
+  <!-- ===================================================================== -->
+  <div id="inspect-3d-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
+    <div class="glass-panel bg-zinc-950/95 w-full max-w-4xl rounded-3xl border border-white/15 overflow-hidden max-h-[94vh] flex flex-col">
+      <div class="p-4 sm:p-5 border-b border-white/10 flex items-center justify-between gap-3">
+        <div>
+          <span id="inspect-category-badge" class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">COFFEE & ESPRESSO</span>
+          <h3 id="inspect-item-title" class="text-lg sm:text-xl font-black text-white">Item Title</h3>
+        </div>
+        <button onclick="close3DInspectModal()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-zinc-300">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="px-4 sm:px-5 pt-3 flex items-center gap-2 overflow-x-auto no-scrollbar border-b border-white/10 pb-3">
+        <button id="ins-tab-3d" onclick="switchInspectMode('3d')" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-amber-500 text-zinc-950 flex items-center gap-1.5 shrink-0">
+          <i class="fa-solid fa-cube"></i> 360° 3D View
+        </button>
+        <button id="ins-tab-photo" onclick="switchInspectMode('photo')" class="px-4 py-2 rounded-xl text-xs font-bold bg-white/5 text-zinc-300 hover:bg-white/10 flex items-center gap-1.5 shrink-0">
+          <i class="fa-regular fa-image"></i> Photo
+        </button>
+        <button id="ins-tab-video" onclick="switchInspectMode('video')" class="px-4 py-2 rounded-xl text-xs font-bold bg-white/5 text-zinc-300 hover:bg-white/10 flex items-center gap-1.5 shrink-0">
+          <i class="fa-solid fa-video"></i> Video
+        </button>
+        <button id="ins-tab-reviews" onclick="switchInspectMode('reviews')" class="px-4 py-2 rounded-xl text-xs font-bold bg-white/5 text-zinc-300 hover:bg-white/10 flex items-center gap-1.5 shrink-0">
+          <i class="fa-solid fa-star text-amber-400"></i> Item Reviews (<span id="ins-reviews-count">0</span>)
+        </button>
+      </div>
+
+      <div class="p-4 sm:p-6 overflow-y-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-7 space-y-3">
+          <div id="ins-stage-3d" class="space-y-3">
+            <div id="three-canvas-host" class="w-full h-64 sm:h-80 rounded-2xl bg-gradient-to-b from-zinc-900 via-zinc-950 to-black border border-white/10 relative overflow-hidden">
+              <div class="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur text-[11px] text-amber-300 font-semibold pointer-events-none">
+                <i class="fa-solid fa-hand-pointer mr-1"></i> Drag to rotate 360°
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2.5 bg-zinc-900/80 p-3 rounded-2xl border border-white/10">
+              <div class="flex items-center gap-2">
+                <button id="auto-spin-btn" onclick="toggle3DAutoSpin()" class="px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-bold flex items-center gap-1.5">
+                  <i class="fa-solid fa-rotate"></i> Auto-Spin: <span id="auto-spin-label">ON</span>
+                </button>
+                <button onclick="reset3DCamera()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-zinc-200 text-xs font-bold flex items-center gap-1">
+                  <i class="fa-solid fa-arrows-rotate"></i> Reset
+                </button>
+              </div>
+              <div class="flex items-center gap-2 flex-grow max-w-[180px]">
+                <span class="text-[11px] text-zinc-400"><i class="fa-solid fa-magnifying-glass-plus"></i></span>
+                <input type="range" id="zoom-slider" min="2.2" max="6.5" step="0.1" value="3.8" oninput="update3DZoom(this.value)" class="w-full accent-amber-500" />
+              </div>
+            </div>
+          </div>
+
+          <div id="ins-stage-photo" class="hidden">
+            <img id="ins-photo-img" src="" alt="Item photo" class="w-full h-64 sm:h-80 object-cover rounded-2xl border border-white/10" />
+          </div>
+
+          <div id="ins-stage-video" class="hidden space-y-2">
+            <video id="ins-video-player" controls playsinline class="w-full h-64 sm:h-80 object-cover rounded-2xl border border-white/10 bg-black"></video>
+            <p id="ins-video-fallback-note" class="text-xs text-zinc-400 text-center"></p>
+          </div>
+
+          <div id="ins-stage-reviews" class="hidden space-y-4">
+            <div id="ins-reviews-list" class="space-y-2.5 max-h-56 overflow-y-auto pr-1"></div>
+            <form onsubmit="submitItemReview(event)" class="flex gap-2">
+              <input type="text" id="ins-review-name" required placeholder="Your name" class="w-1/3 px-3 py-2 rounded-xl bg-zinc-900 border border-white/15 text-xs text-white" />
+              <input type="text" id="ins-review-text" required placeholder="Review this dish..." class="flex-grow px-3 py-2 rounded-xl bg-zinc-900 border border-white/15 text-xs text-white" />
+              <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 text-zinc-950 font-bold text-xs">Post</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 space-y-4">
+          <div class="text-2xl font-black text-amber-400" id="inspect-item-price">Rs. 850</div>
+          <p id="inspect-item-desc" class="text-sm text-zinc-300 leading-relaxed"></p>
+
+          <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-1.5 text-xs text-zinc-400">
+            <div class="flex items-center justify-between">
+              <span>Ordering For:</span>
+              <span id="inspect-table-label" class="font-bold text-emerald-400">Table T-04</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span>3D Texture Source:</span>
+              <span id="inspect-3d-source" class="font-semibold text-zinc-200">Custom / Item Photo</span>
+            </div>
+          </div>
+
+          <button onclick="addInspectedItemToCart()" class="w-full py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-extrabold text-sm flex items-center justify-center gap-2 transition shadow-lg shadow-amber-500/20">
+            <i class="fa-solid fa-cart-plus"></i>
+            <span>Add to Table Order</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: CHECKOUT MODAL WITH SERVICE CHARGE % & DUAL DISPATCH         -->
+  <!-- ===================================================================== -->
+  <div id="checkout-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="glass-panel bg-zinc-950/95 w-full max-w-lg rounded-t-3xl sm:rounded-3xl border border-white/15 max-h-[94vh] flex flex-col overflow-hidden">
+      <div class="p-5 border-b border-white/10 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold text-white">Smart QR Table Checkout</h3>
+          <p id="checkout-subtitle" class="text-xs text-amber-400 font-semibold">Kandy Lakeview Brew • Table T-04</p>
+        </div>
+        <button onclick="closeCheckoutModal()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-zinc-300">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div id="checkout-items-list" class="p-4 overflow-y-auto space-y-2 max-h-40">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div class="p-5 border-t border-white/10 bg-zinc-900/90 space-y-3 overflow-y-auto">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <input type="text" id="checkout-name" oninput="updateLiveOrderPreview()" placeholder="Your Name (e.g., Nimal)" class="px-3.5 py-2 rounded-xl bg-zinc-950 border border-white/15 text-xs text-white focus:outline-none focus:border-amber-400" />
+          <input type="tel" id="checkout-phone" oninput="updateLiveOrderPreview()" placeholder="Mobile / WhatsApp (e.g., 0771234567)" class="px-3.5 py-2 rounded-xl bg-zinc-950 border border-white/15 text-xs text-white focus:outline-none focus:border-amber-400" />
+        </div>
+        <input type="text" id="checkout-notes" oninput="updateLiveOrderPreview()" placeholder="Special instructions (e.g., Less sugar, extra spicy)" class="w-full px-3.5 py-2 rounded-xl bg-zinc-950 border border-white/15 text-xs text-white focus:outline-none focus:border-amber-400" />
+
+        <!-- Live Message Preview -->
+        <div>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Live Order Message Preview</div>
+          <pre id="checkout-live-preview" class="text-[11px] bg-zinc-950 p-2.5 rounded-xl border border-white/10 text-emerald-300 font-mono max-h-24 overflow-y-auto whitespace-pre-wrap"></pre>
+        </div>
+
+        <!-- Subtotal + Service Charge % + Grand Total -->
+        <div class="p-3 rounded-2xl bg-zinc-950 border border-white/10 space-y-1 text-xs">
+          <div class="flex justify-between text-zinc-400">
+            <span>Items Subtotal</span>
+            <span id="checkout-subtotal" class="font-semibold text-white">Rs. 0</span>
+          </div>
+          <div class="flex justify-between text-zinc-400">
+            <span>Service Charge (<span id="checkout-sc-pct">10</span>%)</span>
+            <span id="checkout-sc-amount" class="font-semibold text-amber-300">Rs. 0</span>
+          </div>
+          <div class="flex justify-between text-sm font-black pt-1 border-t border-white/10">
+            <span class="text-white">Grand Total</span>
+            <span id="checkout-grand-total" class="text-lg text-amber-400">Rs. 0</span>
+          </div>
+        </div>
+
+        <!-- Place Kitchen Order + WhatsApp / SMS -->
+        <button onclick="submitOrderDispatch('kitchen')" class="w-full py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/15 border border-amber-400/40 text-amber-300 font-extrabold text-xs flex items-center justify-center gap-2 transition">
+          <i class="fa-solid fa-bell-concierge"></i>
+          <span>Place Kitchen Order (Owner Dashboard & CRM)</span>
+        </button>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <button onclick="submitOrderDispatch('whatsapp')" class="py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs flex items-center justify-center gap-2 transition">
+            <i class="fa-brands fa-whatsapp text-sm"></i>
+            <span>Order via WhatsApp</span>
+          </button>
+          <button onclick="submitOrderDispatch('sms')" class="py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-extrabold text-xs flex items-center justify-center gap-2 transition">
+            <i class="fa-solid fa-comment-sms"></i>
+            <span>Send via Normal SMS</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: ORDER DISPATCH RECEIPT MODAL                                 -->
+  <!-- ===================================================================== -->
+  <div id="order-receipt-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel bg-zinc-950 w-full max-w-md rounded-3xl border border-emerald-500/40 p-6 space-y-4 text-center">
+      <div class="w-14 h-14 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto text-2xl">
+        <i class="fa-solid fa-circle-check"></i>
+      </div>
+      <h3 class="text-xl font-extrabold text-white">Order Logged & Formatted!</h3>
+      <p id="receipt-summary-text" class="text-xs text-zinc-400"></p>
+      <pre id="receipt-message-box" class="text-left text-xs bg-zinc-900 p-3.5 rounded-2xl border border-white/10 text-emerald-300 whitespace-pre-wrap font-mono max-h-52 overflow-y-auto"></pre>
+      <div class="flex gap-2.5">
+        <button onclick="copyReceiptMessage()" class="flex-1 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-white flex items-center justify-center gap-1.5">
+          <i class="fa-regular fa-copy"></i> Copy Message
+        </button>
+        <button onclick="closeOrderReceiptModal()" class="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-xs font-extrabold text-zinc-950">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 4: SHOP OWNER SIGN UP & LOG IN MODAL (ISOLATED ACCOUNTS)        -->
+  <!-- ===================================================================== -->
+  <div id="owner-auth-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel bg-zinc-950 w-full max-w-lg rounded-3xl border border-white/15 p-6 max-h-[92vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <div class="flex items-center gap-2">
+          <button id="auth-tab-login" onclick="switchAuthModalTab('login')" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-amber-500 text-zinc-950">Owner Log In</button>
+          <button id="auth-tab-signup" onclick="switchAuthModalTab('signup')" class="px-4 py-2 rounded-xl text-xs font-bold bg-white/5 text-zinc-300 hover:bg-white/10">Sign Up New Cafe</button>
+        </div>
+        <button onclick="closeOwnerAuthModal()" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-zinc-400 hover:text-white">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- LOG IN FORM -->
+      <form id="owner-login-form" onsubmit="handleOwnerLogin(event)" class="space-y-3.5">
+        <p class="text-xs text-zinc-400">Sign in to access your isolated cafe workspace, menu, 3D textures, orders, and CRM.</p>
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 mb-1">Owner Email, Mobile, or Cafe ID</label>
+          <input type="text" id="login-identifier" required placeholder="owner@kandylakeview.lk" class="w-full px-3.5 py-2.5 rounded-xl glass-input text-sm text-white focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 mb-1">Password</label>
+          <input type="password" id="login-password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl glass-input text-sm text-white focus:outline-none" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-extrabold text-sm transition">
+          Log In to Shop Portal
+        </button>
+        <button type="button" onclick="oneClickDemoLogin()" class="w-full py-2.5 rounded-xl glass-pill text-xs font-bold text-emerald-300 transition">
+          <i class="fa-solid fa-bolt mr-1"></i> 1-Click Demo Login (Kandy Lakeview Brew)
+        </button>
+      </form>
+
+      <!-- SIGN UP NEW CAFE FORM -->
+      <form id="owner-signup-form" onsubmit="handleOwnerSignup(event)" class="hidden space-y-3">
+        <p class="text-xs text-zinc-400">Create a brand-new cafe listing and isolated owner account in Sri Lanka.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-zinc-300 mb-1">Owner Name *</label>
+            <input type="text" id="signup-owner-name" required placeholder="e.g., Chamika Perera" class="w-full px-3 py-2 rounded-xl glass-input text-xs sm:text-sm text-white focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-zinc-300 mb-1">Cafe Name *</label>
+            <input type="text" id="signup-cafe-name" required placeholder="e.g., Ella Mist Roastery" class="w-full px-3 py-2 rounded-xl glass-input text-xs sm:text-sm text-white focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-zinc-300 mb-1">City *</label>
+            <select id="signup-cafe-city" class="w-full px-3 py-2 rounded-xl glass-input text-xs sm:text-sm text-white focus:outline-none">
+              <option value="Ella">Ella</option>
+              <option value="Kandy">Kandy</option>
+              <option value="Colombo">Colombo</option>
+              <option value="Galle">Galle</option>
+              <option value="Nuwara Eliya">Nuwara Eliya</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-zinc-300 mb-1">Owner Email or Phone *</label>
+            <input type="text" id="signup-email" required placeholder="you@cafe.lk or 0771234567" class="w-full px-3 py-2 rounded-xl glass-input text-xs sm:text-sm text-white focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-zinc-300 mb-1">Password *</label>
+            <input type="password" id="signup-password" required minlength="4" placeholder="Create password" class="w-full px-3 py-2 rounded-xl glass-input text-xs sm:text-sm text-white focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-zinc-300 mb-1">WhatsApp / SMS *</label>
+            <input type="text" id="signup-phone" required placeholder="077 987 6543" class="w-full px-3 py-2 rounded-xl glass-input text-xs sm:text-sm text-white focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-zinc-300 mb-1">Cover Preset</label>
+            <select id="signup-cover-preset" class="w-full px-2.5 py-2 rounded-xl glass-input text-xs text-white focus:outline-none">
+              <option value="https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=1000&q=80">Warm Cafe Bar</option>
+              <option value="https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=1000&q=80">Specialty Roastery</option>
+              <option value="https://images.unsplash.com/photo-1559925393-8be0ec4767c8?auto=format&fit=crop&w=1000&q=80">Courtyard Lounge</option>
+              <option value="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1000&q=80">Highland Brew</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 mb-1">Street Address *</label>
+          <input type="text" id="signup-address" required placeholder="No. 15, Station Road, Ella" class="w-full px-3 py-2 rounded-xl glass-input text-xs sm:text-sm text-white focus:outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 mb-1">Short Description *</label>
+          <textarea id="signup-desc" rows="2" required placeholder="Specialty Ceylon coffee, mountain views, and homemade bakes..." class="w-full px-3 py-2 rounded-xl glass-input text-xs sm:text-sm text-white focus:outline-none"></textarea>
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-extrabold text-sm transition">
+          Create Isolated Cafe Account
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 5: QUICK WRITE REVIEW MODAL                                     -->
+  <!-- ===================================================================== -->
+  <div id="place-review-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel bg-zinc-950 w-full max-w-md rounded-3xl border border-white/15 p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-white">Rate & Review Cafe</h3>
+        <button onclick="closePlaceReviewModal()" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-zinc-400 hover:text-white">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form onsubmit="submitModalCafeReview(event)" class="space-y-3">
+        <input type="text" id="modal-review-author" required placeholder="Your Name" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/15 text-sm text-white focus:outline-none focus:border-amber-400" />
+        <div class="flex items-center gap-2" id="modal-star-picker">
+          <button type="button" onclick="setModalReviewRating(1)" class="m-star-pick text-2xl text-amber-400"><i class="fa-solid fa-star"></i></button>
+          <button type="button" onclick="setModalReviewRating(2)" class="m-star-pick text-2xl text-amber-400"><i class="fa-solid fa-star"></i></button>
+          <button type="button" onclick="setModalReviewRating(3)" class="m-star-pick text-2xl text-amber-400"><i class="fa-solid fa-star"></i></button>
+          <button type="button" onclick="setModalReviewRating(4)" class="m-star-pick text-2xl text-amber-400"><i class="fa-solid fa-star"></i></button>
+          <button type="button" onclick="setModalReviewRating(5)" class="m-star-pick text-2xl text-amber-400"><i class="fa-solid fa-star"></i></button>
+        </div>
+        <select id="modal-review-highlight" class="w-full px-3.5 py-2 rounded-xl bg-zinc-900 border border-white/15 text-xs text-white focus:outline-none">
+          <option value="Specialty Coffee">Specialty Coffee</option>
+          <option value="Scenic View">Scenic View</option>
+          <option value="Fast QR Service">Fast QR Service</option>
+          <option value="Work Friendly">Work Friendly</option>
+        </select>
+        <textarea id="modal-review-comment" rows="3" required placeholder="Tell others what you loved..." class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/15 text-sm text-white focus:outline-none focus:border-amber-400"></textarea>
+        <button type="submit" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-extrabold text-sm transition">
+          Submit Review
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TOAST NOTIFICATION                                                    -->
+  <!-- ===================================================================== -->
+  <div id="toast" class="fixed top-20 right-4 z-50 transform translate-x-full opacity-0 transition-all duration-300 glass-panel border-amber-400/50 px-4 py-3 rounded-2xl text-xs sm:text-sm font-semibold text-white flex items-center gap-2.5 shadow-xl max-w-sm">
+    <i class="fa-solid fa-circle-info text-amber-400 shrink-0"></i>
+    <span id="toast-message">Notification</span>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- FOOTER                                                                -->
+  <!-- ===================================================================== -->
+  <footer class="relative z-10 border-t border-white/10 mt-14 py-6 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
+      <div class="flex items-center gap-2">
+        <span class="font-bold text-zinc-300">CeylonCafe LK</span>
+        <span>•</span>
+        <span>Sri Lankan Cafe Directory, 3D Inspection & Smart QR Ordering</span>
+      </div>
+      <button onclick="resetAllDemoData()" class="px-3.5 py-1.5 rounded-xl bg-white/5 hover:bg-red-500/20 hover:text-red-300 border border-white/10 text-zinc-400 transition">
+        <i class="fa-solid fa-rotate-left mr-1"></i> Reset Demo Data
+      </button>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC                                                     -->
+  <!-- ===================================================================== -->
+  <script>
+    const STORAGE_KEY = 'ceyloncafe_lk_full_v1';
+
+    const DEFAULT_DB = {
+      cafes: [
+        {
+          id: 'kandy-lakeview-brew',
+          name: 'Kandy Lakeview Brew',
+          city: 'Kandy',
+          address: 'No. 18, Sangaraja Mawatha, Kandy',
+          phone: '0812234455',
+          hours: '7:30 AM – 9:30 PM',
+          isOpen: true,
+          serviceChargePct: 10,
+          watermarkText: 'Kandy Lakeview Brew • LK',
+          watermarkPos: 'bottom-right',
+          ownerAccount: {
+            ownerName: 'Ruwan Wickramasinghe',
+            email: 'owner@kandylakeview.lk',
+            password: 'cafe123',
+            pin: ''
+          },
+          tags: ['Lake View', 'Free Wi-Fi', '3D Menu'],
+          cover: 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=1000&q=80',
+          description: 'Overlooking Kandy Lake with freshly roasted Knuckles mountain arabica, interactive 3D menu previews, and fast table QR ordering.',
+          tables: [
+            { code: 'T-01', zone: 'Lakefront Veranda', note: 'Best view of Kandy Lake!' },
+            { code: 'T-04', zone: 'Main Espresso Bar', note: 'Scan QR to order directly to your seat.' },
+            { code: 'T-06', zone: 'Garden Courtyard', note: 'Shaded outdoor seating.' }
+          ],
+          menu: [
+            {
+              id: 'kl-1',
+              name: 'Knuckles Single-Origin Cappuccino',
+              category: 'Coffee & Espresso',
+              price: 850,
+              desc: 'Velvety microfoam over freshly roasted Knuckles estate espresso.',
+              inStock: true,
+              shape3d: 'cup',
+              image: 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=600&q=80',
+              texture3d: '',
+              videoUrl: '',
+              itemReviews: [
+                { author: 'Nimesha F.', text: 'Rich crema and balanced acidity!' }
+              ]
+            },
+            {
+              id: 'kl-2',
+              name: 'Iced Kithul Treacle Latte',
+              category: 'Coffee & Espresso',
+              price: 980,
+              desc: 'Chilled espresso sweetened with pure Sri Lankan Kithul treacle.',
+              inStock: true,
+              shape3d: 'cup',
+              image: 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=600&q=80',
+              texture3d: '',
+              videoUrl: '',
+              itemReviews: []
+            },
+            {
+              id: 'kl-3',
+              name: 'Seeni Sambol & Cheese Croissant',
+              category: 'Sri Lankan Snacks & Pastries',
+              price: 790,
+              desc: 'Flaky butter croissant filled with caramelized onion seeni sambol & cheddar.',
+              inStock: true,
+              shape3d: 'box',
+              image: 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=600&q=80',
+              texture3d: '',
+              videoUrl: '',
+              itemReviews: []
+            },
+            {
+              id: 'kl-4',
+              name: 'Cardamom Wattalappam Tart',
+              category: 'Signatures & Desserts',
+              price: 1150,
+              desc: 'Warm chocolate & spiced kithul tart with toasted cashews.',
+              inStock: true,
+              shape3d: 'sphere',
+              image: 'https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?auto=format&fit=crop&w=600&q=80',
+              texture3d: '',
+              videoUrl: '',
+              itemReviews: []
+            }
+          ],
+          reviews: [
+            { author: 'Nimesha Fernando', rating: 5, highlight: 'Fast QR Service', comment: 'Loved rotating the cappuccino in 3D and ordering from Table T-04!', date: '2 days ago' },
+            { author: 'Dilshan Jayawardena', rating: 5, highlight: 'Scenic View', comment: 'Great lake view and super fast table service.', date: '1 week ago' }
+          ],
+          orders: [
+            {
+              id: 'ORD-2101',
+              table: 'T-04',
+              customerName: 'Chathura',
+              customerPhone: '0771112233',
+              notes: 'Less sweet on treacle latte',
+              items: [
+                { id: 'kl-1', name: 'Knuckles Single-Origin Cappuccino', qty: 2, price: 850 }
+              ],
+              subtotal: 1700,
+              serviceChargePct: 10,
+              serviceChargeAmount: 170,
+              grandTotal: 1870,
+              channel: 'WhatsApp',
+              status: 'Preparing',
+              time: 'Just now'
+            }
+          ],
+          customers: [
+            {
+              name: 'Chathura',
+              phone: '0771112233',
+              ordersCount: 1,
+              totalSpend: 1870,
+              lastOrderTime: 'Just now'
+            }
+          ]
+        },
+        {
+          id: 'cinnamon-and-bean',
+          name: 'Cinnamon & Bean',
+          city: 'Colombo',
+          address: 'No. 74, Horton Place, Colombo 07',
+          phone: '0112689910',
+          hours: '7:00 AM – 11:00 PM',
+          isOpen: true,
+          serviceChargePct: 10,
+          watermarkText: 'Cinnamon & Bean • Colombo 07',
+          watermarkPos: 'bottom-right',
+          ownerAccount: {
+            ownerName: 'Malith De Silva',
+            email: 'owner@cinnamonbean.lk',
+            password: 'cafe123',
+            pin: ''
+          },
+          tags: ['Work Friendly', 'AC Lounge', 'Specialty Roast'],
+          cover: 'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=1000&q=80',
+          description: 'Colombo 07 specialty coffee bar featuring true Ceylon cinnamon lattes, cold brew tonics, and savory bites.',
+          tables: [
+            { code: 'T-01', zone: 'Window Booth', note: 'Power socket available under table.' },
+            { code: 'T-02', zone: 'Espresso Counter', note: 'Quick bar seating.' }
+          ],
+          menu: [
+            {
+              id: 'cb-1',
+              name: 'Ceylon Cinnamon Flat White',
+              category: 'Coffee & Espresso',
+              price: 950,
+              desc: 'Double ristretto with velvety milk and aromatic Ceylon cinnamon.',
+              inStock: true,
+              shape3d: 'cup',
+              image: 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=600&q=80',
+              texture3d: '',
+              videoUrl: '',
+              itemReviews: []
+            },
+            {
+              id: 'cb-2',
+              name: 'Colombo Cold Brew Tonic',
+              category: 'Coffee & Espresso',
+              price: 1050,
+              desc: 'Slow-steeped cold brew over botanical tonic and fresh lime.',
+              inStock: true,
+              shape3d: 'cup',
+              image: 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=600&q=80',
+              texture3d: '',
+              videoUrl: '',
+              itemReviews: []
+            }
+          ],
+          reviews: [
+            { author: 'Tharindu Silva', rating: 5, highlight: 'Work Friendly', comment: 'Best remote-work cafe in Colombo 07.', date: '3 days ago' }
+          ],
+          orders: [],
+          customers: []
+        },
+        {
+          id: 'fort-espresso-lounge',
+          name: 'Fort Espresso Lounge',
+          city: 'Galle',
+          address: 'No. 29, Pedlar Street, Galle Fort',
+          phone: '0912247788',
+          hours: '8:00 AM – 10:00 PM',
+          isOpen: true,
+          serviceChargePct: 10,
+          watermarkText: 'Fort Espresso • Galle Fort',
+          watermarkPos: 'bottom-left',
+          ownerAccount: {
+            ownerName: 'Sanduni Gunawardena',
+            email: 'owner@fortespresso.lk',
+            password: 'cafe123',
+            pin: ''
+          },
+          tags: ['Galle Fort', 'Courtyard', 'Tropical Drinks'],
+          cover: 'https://images.unsplash.com/photo-1559925393-8be0ec4767c8?auto=format&fit=crop&w=1000&q=80',
+          description: 'Courtyard cafe inside Galle Fort offering espresso classics, king coconut refreshers, and coastal brunch.',
+          tables: [
+            { code: 'T-01', zone: 'Courtyard Arch', note: 'Breezy courtyard table.' }
+          ],
+          menu: [
+            {
+              id: 'fe-1',
+              name: 'King Coconut & Passionfruit Cooler',
+              category: 'Signatures & Desserts',
+              price: 850,
+              desc: 'Chilled thambili water shaken with Southern passionfruit.',
+              inStock: true,
+              shape3d: 'sphere',
+              image: 'https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=600&q=80',
+              texture3d: '',
+              videoUrl: '',
+              itemReviews: []
+            }
+          ],
+          reviews: [
+            { author: 'Kavindi Rajapaksa', rating: 5, highlight: 'Specialty Coffee', comment: 'So refreshing after exploring the fort ramparts!', date: '5 days ago' }
+          ],
+          orders: [],
+          customers: []
+        },
+        {
+          id: 'misty-hills-cafe',
+          name: 'Misty Hills Tea & Coffee',
+          city: 'Nuwara Eliya',
+          address: 'No. 12, Grand Hotel Road, Nuwara Eliya',
+          phone: '0522223311',
+          hours: '7:00 AM – 8:30 PM',
+          isOpen: true,
+          serviceChargePct: 8,
+          watermarkText: 'Misty Hills • Nuwara Eliya',
+          watermarkPos: 'bottom-right',
+          ownerAccount: {
+            ownerName: 'Dinesh Kumara',
+            email: 'owner@mistyhills.lk',
+            password: 'cafe123',
+            pin: ''
+          },
+          tags: ['Highland Tea', 'Strawberries', 'Cozy'],
+          cover: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1000&q=80',
+          description: 'Highland estate tea, warm scones with Nuwara Eliya strawberries, and rich hot chocolate in the misty hills.',
+          tables: [
+            { code: 'T-01', zone: 'Hearth Corner', note: 'Warm & cozy corner.' }
+          ],
+          menu: [
+            {
+              id: 'mh-1',
+              name: 'Highland Strawberry Cream Scones',
+              category: 'Sri Lankan Snacks & Pastries',
+              price: 950,
+              desc: 'Warm scones served with local strawberries & cream.',
+              inStock: true,
+              shape3d: 'box',
+              image: 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=600&q=80',
+              texture3d: '',
+              videoUrl: '',
+              itemReviews: []
+            }
+          ],
+          reviews: [
+            { author: 'Ravindu Bandara', rating: 5, highlight: 'Scenic View', comment: 'Warm scones and highland brew are unbeatable.', date: '1 week ago' }
+          ],
+          orders: [],
+          customers: []
+        }
+      ],
+      loggedInCafeId: 'kandy-lakeview-brew',
+      ownerPinUnlockedForCafeId: null
+    };
+
+    const SOCIAL_CAPTIONS = [
+      'Coffee hits different in Sri Lanka ☕✨ #CeylonCafe',
+      'Slow mornings, rich Ceylon roast & good company 🇱🇰☕',
+      'Table QR ordering made sipping & vibing effortless 📲✨',
+      'Golden hour brew & local treats in paradise 🌿☕'
+    ];
+
+    let state = {
+      cafes: [],
+      loggedInCafeId: null,
+      ownerPinUnlockedForCafeId: null,
+      selectedCity: 'All Cities',
+      searchQuery: '',
+      activeCafeId: 'kandy-lakeview-brew',
+      activeTable: 'T-04',
+      activeMenuCategory: 'All',
+      cart: [],
+      reviewRating: 5,
+      modalReviewRating: 5,
+      ownerActiveTab: 'orders',
+      inspectedItem: null,
+      studioUploadedImage: null,
+      captionIndex: 0
+    };
+
+    // =========================================================================
+    // PERSISTENCE & INITIALIZATION
+    // =========================================================================
+    function loadDatabase() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          state.cafes = Array.isArray(parsed.cafes) && parsed.cafes.length ? parsed.cafes : structuredClone(DEFAULT_DB.cafes);
+          state.loggedInCafeId = parsed.loggedInCafeId !== undefined ? parsed.loggedInCafeId : state.cafes[0].id;
+        } catch (err) {
+          state.cafes = structuredClone(DEFAULT_DB.cafes);
+          state.loggedInCafeId = state.cafes[0].id;
+        }
+      } else {
+        state.cafes = structuredClone(DEFAULT_DB.cafes);
+        state.loggedInCafeId = state.cafes[0].id;
+      }
+      state.activeCafeId = state.cafes[0].id;
+      const firstCafe = getCafeById(state.activeCafeId);
+      state.activeTable = (firstCafe && firstCafe.tables && firstCafe.tables[0]) ? firstCafe.tables[0].code : 'T-01';
+    }
+
+    function saveDatabase() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          cafes: state.cafes,
+          loggedInCafeId: state.loggedInCafeId
+        }));
+      } catch (err) {
+        showToast('Storage limit reached—use external image/video URLs for large media.');
+      }
+    }
+
+    function resetAllDemoData() {
+      localStorage.removeItem(STORAGE_KEY);
+      state.cart = [];
+      state.studioUploadedImage = null;
+      loadDatabase();
+      renderAll();
+      showToast('All demo cafes, menus, orders & CRM reset.');
+    }
+
+    function getCafeById(id) {
+      return state.cafes.find(c => c.id === id) || state.cafes[0];
+    }
+
+    function getActiveOwnerCafe() {
+      if (!state.loggedInCafeId) return null;
+      return state.cafes.find(c => c.id === state.loggedInCafeId) || null;
+    }
+
+    // =========================================================================
+    // VIEW SWITCHING & URL QR PARAMS
+    // =========================================================================
+    function switchView(viewName) {
+      document.getElementById('view-explore').classList.add('hidden');
+      document.getElementById('view-cafe-profile').classList.add('hidden');
+      document.getElementById('view-owner').classList.add('hidden');
+
+      const navExplore = document.getElementById('nav-explore');
+      const navOwner = document.getElementById('nav-owner');
+
+      navExplore.className = 'px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-zinc-300 hover:text-white transition-all flex items-center gap-1.5';
+      navOwner.className = 'px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-zinc-300 hover:text-white transition-all flex items-center gap-1.5 relative';
+
+      if (viewName === 'explore') {
+        stopStudioCamera();
+        document.getElementById('view-explore').classList.remove('hidden');
+        navExplore.className = 'px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 bg-amber-500 text-zinc-950 shadow-md';
+        document.getElementById('floating-cart-bar').classList.add('hidden');
+        renderExploreCafes();
+      } else if (viewName === 'profile') {
+        document.getElementById('view-cafe-profile').classList.remove('hidden');
+        updateFloatingCartBar();
+      } else if (viewName === 'owner') {
+        stopStudioCamera();
+        document.getElementById('view-owner').classList.remove('hidden');
+        navOwner.className = 'px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 bg-amber-500 text-zinc-950 shadow-md relative';
+        document.getElementById('floating-cart-bar').classList.add('hidden');
+        renderOwnerPortal();
+      }
+
+      updateHeaderAuthButton();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function handleOwnerNavClick() {
+      if (!getActiveOwnerCafe()) {
+        openOwnerAuthModal('login');
+        return;
+      }
+      switchView('owner');
+    }
+
+    function updateHeaderAuthButton() {
+      const btn = document.getElementById('header-auth-btn');
+      const label = document.getElementById('header-auth-label');
+      const ownerCafe = getActiveOwnerCafe();
+      if (ownerCafe) {
+        label.textContent = ownerCafe.name;
+        btn.onclick = () => switchView('owner');
+      } else {
+        label.textContent = 'Owner Sign In';
+        btn.onclick = () => openOwnerAuthModal('login');
+      }
+    }
+
+    function checkUrlQrParameters() {
+      const params = new URLSearchParams(window.location.search);
+      const cafeParam = params.get('cafe');
+      const tableParam = params.get('table');
+      if (cafeParam) {
+        const found = state.cafes.find(c => c.id === cafeParam);
+        if (found) {
+          openCafeProfile(found.id, tableParam || 'T-01');
+        }
+      }
+    }
+
+    // =========================================================================
+    // VIEW 1: EXPLORE CAFES DIRECTORY
+    // =========================================================================
+    function renderCityPills() {
+      const cities = ['All Cities', 'Kandy', 'Colombo', 'Galle', 'Nuwara Eliya', 'Ella'];
+      const container = document.getElementById('city-pills-container');
+      container.innerHTML = cities.map(city => {
+        const active = state.selectedCity === city;
+        return `
+          <button
+            onclick="selectCityFilter('${city}')"
+            class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition ${
+              active
+                ? 'bg-amber-500 text-zinc-950 shadow-md shadow-amber-500/20'
+                : 'bg-white/5 hover:bg-white/10 text-zinc-300 border border-white/10'
+            }"
+          >
+            ${city === 'All Cities' ? '🇱🇰 All Cities' : city}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCityFilter(city) {
+      state.selectedCity = city;
+      renderCityPills();
+      renderExploreCafes();
+    }
+
+    function handleSearchAndFilter() {
+      state.searchQuery = document.getElementById('search-input').value.trim().toLowerCase();
+      renderExploreCafes();
+    }
+
+    function simulateNearMe() {
+      state.selectedCity = 'Kandy';
+      document.getElementById('search-input').value = '';
+      state.searchQuery = '';
+      renderCityPills();
+      renderExploreCafes();
+      showToast('Location detected: Showing cafes near Kandy');
+    }
+
+    function getAverageRating(cafe) {
+      if (!cafe.reviews || cafe.reviews.length === 0) return '5.0';
+      const total = cafe.reviews.reduce((sum, r) => sum + Number(r.rating || 5), 0);
+      return (total / cafe.reviews.length).toFixed(1);
+    }
+
+    function renderExploreCafes() {
+      const grid = document.getElementById('cafes-grid');
+      const heading = document.getElementById('explore-heading');
+      const subheading = document.getElementById('explore-subheading');
+
+      const filtered = state.cafes.filter(cafe => {
+        const matchesCity = state.selectedCity === 'All Cities' || cafe.city.toLowerCase() === state.selectedCity.toLowerCase();
+        const matchesSearch = !state.searchQuery ||
+          cafe.name.toLowerCase().includes(state.searchQuery) ||
+          cafe.city.toLowerCase().includes(state.searchQuery) ||
+          cafe.description.toLowerCase().includes(state.searchQuery) ||
+          cafe.menu.some(m => m.name.toLowerCase().includes(state.searchQuery));
+        return matchesCity && matchesSearch;
+      });
+
+      heading.textContent = state.selectedCity === 'All Cities'
+        ? 'All Listed Cafes in Sri Lanka'
+        : `Cafes in ${state.selectedCity}`;
+      subheading.textContent = `Showing ${filtered.length} verified cafe${filtered.length === 1 ? '' : 's'} with 3D menus & QR ordering`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full glass-panel rounded-3xl p-10 text-center space-y-3">
+            <i class="fa-solid fa-mug-saucer text-4xl text-zinc-600"></i>
+            <h3 class="text-lg font-bold text-white">No cafes found in ${state.selectedCity} yet</h3>
+            <p class="text-xs text-zinc-400">Own a cafe in ${state.selectedCity}? Sign up to list your cafe in seconds.</p>
+            <button onclick="openOwnerAuthModal('signup')" class="px-5 py-2.5 rounded-xl bg-amber-500 text-zinc-950 font-bold text-xs">
+              + Sign Up New Cafe
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(cafe => {
+        const rating = getAverageRating(cafe);
+        const defaultTable = (cafe.tables && cafe.tables[0]) ? cafe.tables[0].code : 'T-01';
+        return `
+          <article class="glass-card rounded-3xl overflow-hidden flex flex-col justify-between group">
+            <div>
+              <div class="relative h-48 overflow-hidden">
+                <img src="${cafe.cover}" alt="${cafe.name}" onerror="this.src='https://placehold.co/800x450/18181b/f59e0b?text=CeylonCafe'" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                <div class="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/20 to-transparent"></div>
+
+                <div class="absolute top-3 left-3">
+                  <span class="px-2.5 py-1 rounded-full bg-zinc-950/80 backdrop-blur-md border border-white/15 text-xs font-bold text-amber-400">
+                    <i class="fa-solid fa-location-dot mr-1"></i>${cafe.city}
+                  </span>
+                </div>
+
+                <div class="absolute top-3 right-3">
+                  <span class="px-2.5 py-1 rounded-full bg-emerald-500/90 text-zinc-950 text-[11px] font-extrabold">
+                    Open Now
+                  </span>
+                </div>
+
+                <div class="absolute bottom-3 left-4 right-4 flex items-end justify-between gap-2">
+                  <h3 class="text-lg font-extrabold text-white leading-tight">${cafe.name}</h3>
+                  <div class="px-2.5 py-1 rounded-xl bg-zinc-950/90 border border-amber-400/30 text-xs font-extrabold text-amber-400 flex items-center gap-1 shrink-0">
+                    <i class="fa-solid fa-star"></i>
+                    <span>${rating}</span>
+                    <span class="text-zinc-500 font-normal">(${cafe.reviews.length})</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="p-5 space-y-3">
+                <p class="text-xs text-zinc-400 line-clamp-2 leading-relaxed">${cafe.description}</p>
+                <div class="flex flex-wrap gap-1.5">
+                  ${(cafe.tags || []).map(tag => `<span class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-[11px] text-zinc-300">${tag}</span>`).join('')}
+                </div>
+              </div>
+            </div>
+
+            <div class="p-5 pt-0 grid grid-cols-5 gap-2">
+              <button onclick="openCafeProfile('${cafe.id}', null)" class="col-span-3 py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-bold transition flex items-center justify-center gap-1.5">
+                <span>View Profile</span>
+                <i class="fa-solid fa-arrow-right text-[10px]"></i>
+              </button>
+              <button onclick="openCafeProfile('${cafe.id}', '${defaultTable}')" class="col-span-2 py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-extrabold transition flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-qrcode"></i>
+                <span>QR Order</span>
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // VIEW 2: CAFE PROFILE, SMART QR ORDERING & STUDIO
+    // =========================================================================
+    function openCafeProfile(cafeId, scannedTable) {
+      if (state.activeCafeId !== cafeId) {
+        state.cart = [];
+      }
+      state.activeCafeId = cafeId;
+      state.activeMenuCategory = 'All';
+
+      const cafe = getCafeById(cafeId);
+      const tableList = (cafe.tables && cafe.tables.length) ? cafe.tables : [{ code: 'T-01', zone: 'Main Hall', note: '' }];
+
+      if (scannedTable) {
+        state.activeTable = scannedTable;
+        document.getElementById('qr-status-text').textContent = `Table ${scannedTable} Detected via QR Scan`;
+        showToast(`QR Scanned! Connected to ${cafe.name} • Table ${scannedTable}`);
+      } else {
+        state.activeTable = tableList[0].code;
+        document.getElementById('qr-status-text').textContent = `Table ${state.activeTable} Ready for Ordering`;
+      }
+
+      const tableObj = tableList.find(t => t.code === state.activeTable);
+      document.getElementById('qr-welcome-subtext').textContent =
+        (tableObj && tableObj.note) ? tableObj.note : 'Inspect items in 3D, add to cart, and send your table order via WhatsApp or SMS.';
+
+      const selector = document.getElementById('table-selector');
+      selector.innerHTML = tableList.map(t =>
+        `<option value="${t.code}" ${t.code === state.activeTable ? 'selected' : ''}>${t.code}${t.zone ? ' (' + t.zone + ')' : ''}</option>`
+      ).join('');
+
+      document.getElementById('studio-table-badge-label').textContent = state.activeTable;
+      switchProfileSubTab('menu');
+      renderCafeProfile();
+      switchView('profile');
+    }
+
+    function changeSelectedTable(code) {
+      state.activeTable = code;
+      const cafe = getCafeById(state.activeCafeId);
+      const tObj = (cafe.tables || []).find(t => t.code === code);
+      document.getElementById('qr-status-text').textContent = `Table ${code} Selected for Ordering`;
+      document.getElementById('qr-welcome-subtext').textContent =
+        (tObj && tObj.note) ? tObj.note : 'Inspect items in 3D, add to cart, and send your table order via WhatsApp or SMS.';
+      document.getElementById('profile-url-preview').textContent = `?cafe=${cafe.id}&table=${code}`;
+      document.getElementById('studio-table-badge-label').textContent = code;
+      renderStudioCanvas();
+    }
+
+    function switchProfileSubTab(tab) {
+      const tabs = ['menu', 'studio', 'reviews'];
+      tabs.forEach(t => {
+        const btn = document.getElementById(`tab-${t}-btn`);
+        const panel = document.getElementById(`profile-subtab-${t}`);
+        if (t === tab) {
+          btn.className = 'px-4 sm:px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-amber-500 text-zinc-950 transition whitespace-nowrap';
+          panel.classList.remove('hidden');
+        } else {
+          btn.className = 'px-4 sm:px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-white/5 text-zinc-300 hover:bg-white/10 transition whitespace-nowrap';
+          panel.classList.add('hidden');
+        }
+      });
+
+      if (tab === 'studio') {
+        renderStudioCanvas();
+      } else if (tab === 'reviews') {
+        renderCafeReviews();
+      }
+    }
+
+    function renderCafeProfile() {
+      const cafe = getCafeById(state.activeCafeId);
+      document.getElementById('profile-url-preview').textContent = `?cafe=${cafe.id}&table=${state.activeTable}`;
+      document.getElementById('review-count-tab').textContent = cafe.reviews.length;
+
+      const rating = getAverageRating(cafe);
+      document.getElementById('cafe-profile-header').innerHTML = `
+        <div class="relative h-52 sm:h-64">
+          <img src="${cafe.cover}" alt="${cafe.name}" onerror="this.src='https://placehold.co/1000x400/18181b/f59e0b?text=CeylonCafe'" class="w-full h-full object-cover" />
+          <div class="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/50 to-transparent"></div>
+          <div class="absolute bottom-5 left-5 right-5 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                <span class="px-2.5 py-0.5 rounded-full bg-amber-500 text-zinc-950 text-xs font-extrabold">${cafe.city}</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-semibold">Open • ${cafe.hours}</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15 text-zinc-200 text-xs font-semibold">Service Charge: ${cafe.serviceChargePct || 0}%</span>
+              </div>
+              <h1 class="text-2xl sm:text-4xl font-black text-white">${cafe.name}</h1>
+              <p class="text-xs sm:text-sm text-zinc-300 mt-1"><i class="fa-solid fa-location-dot text-amber-400 mr-1.5"></i>${cafe.address}</p>
+            </div>
+            <div class="flex items-center gap-3 bg-zinc-950/80 backdrop-blur-md px-4 py-2.5 rounded-2xl border border-white/15 self-start sm:self-end">
+              <div class="text-right">
+                <div class="text-lg font-black text-amber-400 flex items-center gap-1">
+                  <i class="fa-solid fa-star"></i> ${rating}
+                </div>
+                <div class="text-[11px] text-zinc-400">${cafe.reviews.length} Reviews</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      renderMenuCategories(cafe);
+      renderCafeMenuItems(cafe);
+      updateFloatingCartBar();
+    }
+
+    function renderMenuCategories(cafe) {
+      const categories = ['All', ...new Set(cafe.menu.map(i => i.category))];
+      const container = document.getElementById('menu-category-pills');
+      container.innerHTML = categories.map(cat => {
+        const active = state.activeMenuCategory === cat;
+        return `
+          <button onclick="selectMenuCategory('${cat.replace(/'/g, "\\'")}')" class="px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition ${
+            active ? 'bg-white text-zinc-950' : 'bg-white/5 text-zinc-300 hover:bg-white/10 border border-white/10'
+          }">
+            ${cat}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectMenuCategory(cat) {
+      state.activeMenuCategory = cat;
+      const cafe = getCafeById(state.activeCafeId);
+      renderMenuCategories(cafe);
+      renderCafeMenuItems(cafe);
+    }
+
+    function renderCafeMenuItems(cafe) {
+      const grid = document.getElementById('cafe-menu-grid');
+      const items = state.activeMenuCategory === 'All'
+        ? cafe.menu
+        : cafe.menu.filter(i => i.category === state.activeMenuCategory);
+
+      grid.innerHTML = items.map(item => {
+        const inCart = state.cart.find(c => c.id === item.id);
+        return `
+          <div class="glass-card rounded-3xl p-4 flex flex-col justify-between gap-4 ${!item.inStock ? 'opacity-60' : ''}">
+            <div class="flex gap-3.5">
+              <img src="${item.image}" alt="${item.name}" onerror="this.src='https://placehold.co/300x300/18181b/f59e0b?text=Cafe+Item'" class="w-24 h-24 rounded-2xl object-cover shrink-0 border border-white/10" />
+              <div class="space-y-1 flex-grow">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[10px] font-semibold uppercase tracking-wider text-amber-400">${item.category}</span>
+                  <button onclick="open3DInspectModal('${item.id}')" class="px-2 py-0.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-[10px] font-extrabold flex items-center gap-1 transition">
+                    <i class="fa-solid fa-cube"></i> 3D View
+                  </button>
+                </div>
+                <h4 class="font-bold text-sm text-white leading-snug">${item.name}</h4>
+                <p class="text-xs text-zinc-400 line-clamp-2">${item.desc}</p>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-2 border-t border-white/10">
+              <span class="text-base font-black text-white">Rs. ${Number(item.price).toLocaleString()}</span>
+              ${
+                !item.inStock
+                  ? `<span class="px-3 py-1.5 rounded-xl bg-red-500/20 text-red-400 text-xs font-bold">Sold Out</span>`
+                  : inCart
+                    ? `<div class="flex items-center gap-2 bg-amber-500 text-zinc-950 rounded-xl px-2 py-1 font-extrabold text-xs">
+                        <button onclick="updateCartQty('${item.id}', -1)" class="w-6 h-6 rounded-lg bg-zinc-950/15 hover:bg-zinc-950/25 flex items-center justify-center">-</button>
+                        <span class="px-1">${inCart.qty}</span>
+                        <button onclick="updateCartQty('${item.id}', 1)" class="w-6 h-6 rounded-lg bg-zinc-950/15 hover:bg-zinc-950/25 flex items-center justify-center">+</button>
+                      </div>`
+                    : `<button onclick="addToCart('${item.id}')" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-extrabold text-xs transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-plus"></i> Add
+                      </button>`
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // INTERACTIVE THREE.JS 3D PRODUCT INSPECTION MODAL
+    // =========================================================================
+    let threeState = {
+      scene: null,
+      camera: null,
+      renderer: null,
+      mesh: null,
+      animId: null,
+      autoSpin: true,
+      isDragging: false,
+      prevX: 0,
+      prevY: 0,
+      rotX: 0.25,
+      rotY: 0.4
+    };
+
+    function open3DInspectModal(itemId) {
+      const cafe = getCafeById(state.activeCafeId);
+      const item = cafe.menu.find(m => m.id === itemId);
+      if (!item) return;
+
+      state.inspectedItem = item;
+      document.getElementById('inspect-category-badge').textContent = item.category;
+      document.getElementById('inspect-item-title').textContent = item.name;
+      document.getElementById('inspect-item-price').textContent = `Rs. ${Number(item.price).toLocaleString()}`;
+      document.getElementById('inspect-item-desc').textContent = item.desc;
+      document.getElementById('inspect-table-label').textContent = `Table ${state.activeTable}`;
+      document.getElementById('inspect-3d-source').textContent = item.texture3d ? 'Custom 3D Texture' : 'Item Photo Wrap';
+
+      document.getElementById('ins-photo-img').src = item.image;
+      const vidPlayer = document.getElementById('ins-video-player');
+      const vidNote = document.getElementById('ins-video-fallback-note');
+      if (item.videoUrl) {
+        vidPlayer.src = item.videoUrl;
+        vidPlayer.classList.remove('hidden');
+        vidNote.textContent = '';
+      } else {
+        vidPlayer.removeAttribute('src');
+        vidPlayer.classList.add('hidden');
+        vidNote.textContent = 'No video clip uploaded for this item yet. Owners can add a video in Menu & 3D Assets.';
+      }
+
+      renderInspectedItemReviews(item);
+      document.getElementById('inspect-3d-modal').classList.remove('hidden');
+      switchInspectMode('3d');
+      initThreeScene(item.texture3d || item.image, item.shape3d || 'cup');
+    }
+
+    function close3DInspectModal() {
+      document.getElementById('inspect-3d-modal').classList.add('hidden');
+      cleanupThreeScene();
+    }
+
+    function switchInspectMode(mode) {
+      const modes = ['3d', 'photo', 'video', 'reviews'];
+      modes.forEach(m => {
+        const btn = document.getElementById(`ins-tab-${m}`);
+        const stage = document.getElementById(`ins-stage-${m}`);
+        if (m === mode) {
+          btn.className = 'px-4 py-2 rounded-xl text-xs font-extrabold bg-amber-500 text-zinc-950 flex items-center gap-1.5 shrink-0';
+          stage.classList.remove('hidden');
+        } else {
+          btn.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-white/5 text-zinc-300 hover:bg-white/10 flex items-center gap-1.5 shrink-0';
+          stage.classList.add('hidden');
+        }
+      });
+    }
+
+    function initThreeScene(textureSrc, shapeType) {
+      cleanupThreeScene();
+      const host = document.getElementById('three-canvas-host');
+      if (!host || typeof THREE === 'undefined') return;
+
+      const width = host.clientWidth || 480;
+      const height = host.clientHeight || 300;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
+      camera.position.set(0, 0.35, 3.8);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+      const oldCanvas = host.querySelector('canvas');
+      if (oldCanvas) oldCanvas.remove();
+      host.appendChild(renderer.domElement);
+
+      const ambient = new THREE.AmbientLight(0xffffff, 1.15);
+      scene.add(ambient);
+
+      const keyLight = new THREE.DirectionalLight(0xffdfa0, 1.3);
+      keyLight.position.set(3, 4, 4);
+      scene.add(keyLight);
+
+      const rimLight = new THREE.DirectionalLight(0x34d399, 0.65);
+      rimLight.position.set(-3, -2, -3);
+      scene.add(rimLight);
+
+      let geometry;
+      if (shapeType === 'sphere') {
+        geometry = new THREE.SphereGeometry(1.15, 48, 32);
+      } else if (shapeType === 'box') {
+        geometry = new THREE.BoxGeometry(1.5, 1.25, 1.5);
+      } else {
+        geometry = new THREE.CylinderGeometry(1.15, 0.95, 1.55, 48);
+      }
+
+      const loader = new THREE.TextureLoader();
+      loader.setCrossOrigin('anonymous');
+
+      const fallbackMaterial = new THREE.MeshStandardMaterial({
+        color: 0xf59e0b,
+        roughness: 0.35,
+        metalness: 0.15
+      });
+
+      const mesh = new THREE.Mesh(geometry, fallbackMaterial);
+      mesh.rotation.x = threeState.rotX;
+      mesh.rotation.y = threeState.rotY;
+      scene.add(mesh);
+
+      if (textureSrc) {
+        loader.load(
+          textureSrc,
+          (tex) => {
+            tex.needsUpdate = true;
+            mesh.material = new THREE.MeshStandardMaterial({
+              map: tex,
+              roughness: 0.35,
+              metalness: 0.1
+            });
+          },
+          undefined,
+          () => {}
+        );
+      }
+
+      threeState.scene = scene;
+      threeState.camera = camera;
+      threeState.renderer = renderer;
+      threeState.mesh = mesh;
+
+      const onPointerDown = (e) => {
+        threeState.isDragging = true;
+        const pt = e.touches ? e.touches[0] : e;
+        threeState.prevX = pt.clientX;
+        threeState.prevY = pt.clientY;
+      };
+
+      const onPointerMove = (e) => {
+        if (!threeState.isDragging || !threeState.mesh) return;
+        const pt = e.touches ? e.touches[0] : e;
+        const dx = pt.clientX - threeState.prevX;
+        const dy = pt.clientY - threeState.prevY;
+        threeState.prevX = pt.clientX;
+        threeState.prevY = pt.clientY;
+
+        threeState.mesh.rotation.y += dx * 0.012;
+        threeState.mesh.rotation.x = Math.max(-1.1, Math.min(1.1, threeState.mesh.rotation.x + dy * 0.01));
+      };
+
+      const onPointerUp = () => {
+        threeState.isDragging = false;
+      };
+
+      host.addEventListener('mousedown', onPointerDown);
+      window.addEventListener('mousemove', onPointerMove);
+      window.addEventListener('mouseup', onPointerUp);
+      host.addEventListener('touchstart', onPointerDown, { passive: true });
+      window.addEventListener('touchmove', onPointerMove, { passive: true });
+      window.addEventListener('touchend', onPointerUp);
+
+      threeState._cleanupListeners = () => {
+        host.removeEventListener('mousedown', onPointerDown);
+        window.removeEventListener('mousemove', onPointerMove);
+        window.removeEventListener('mouseup', onPointerUp);
+        host.removeEventListener('touchstart', onPointerDown);
+        window.removeEventListener('touchmove', onPointerMove);
+        window.removeEventListener('touchend', onPointerUp);
+      };
+
+      const renderLoop = () => {
+        threeState.animId = requestAnimationFrame(renderLoop);
+        if (threeState.autoSpin && !threeState.isDragging && threeState.mesh) {
+          threeState.mesh.rotation.y += 0.008;
+        }
+        renderer.render(scene, camera);
+      };
+      renderLoop();
+    }
+
+    function cleanupThreeScene() {
+      if (threeState.animId) {
+        cancelAnimationFrame(threeState.animId);
+        threeState.animId = null;
+      }
+      if (threeState._cleanupListeners) {
+        threeState._cleanupListeners();
+        threeState._cleanupListeners = null;
+      }
+      if (threeState.renderer) {
+        threeState.renderer.dispose();
+        threeState.renderer = null;
+      }
+    }
+
+    function toggle3DAutoSpin() {
+      threeState.autoSpin = !threeState.autoSpin;
+      document.getElementById('auto-spin-label').textContent = threeState.autoSpin ? 'ON' : 'OFF';
+    }
+
+    function reset3DCamera() {
+      if (threeState.mesh) {
+        threeState.mesh.rotation.x = 0.25;
+        threeState.mesh.rotation.y = 0.4;
+      }
+      if (threeState.camera) {
+        threeState.camera.position.z = 3.8;
+      }
+      const slider = document.getElementById('zoom-slider');
+      if (slider) slider.value = '3.8';
+    }
+
+    function update3DZoom(val) {
+      if (threeState.camera) {
+        threeState.camera.position.z = parseFloat(val);
+      }
+    }
+
+    function addInspectedItemToCart() {
+      if (!state.inspectedItem) return;
+      addToCart(state.inspectedItem.id);
+      close3DInspectModal();
+    }
+
+    function renderInspectedItemReviews(item) {
+      const list = document.getElementById('ins-reviews-list');
+      const reviews = item.itemReviews || [];
+      document.getElementById('ins-reviews-count').textContent = reviews.length;
+      if (reviews.length === 0) {
+        list.innerHTML = `<p class="text-xs text-zinc-400">No item-specific reviews yet. Be the first to review!</p>`;
+        return;
+      }
+      list.innerHTML = reviews.map(r => `
+        <div class="p-3 rounded-xl bg-zinc-900 border border-white/10 text-xs">
+          <span class="font-bold text-amber-400">${r.author}:</span>
+          <span class="text-zinc-200 ml-1">${r.text}</span>
+        </div>
+      `).join('');
+    }
+
+    function submitItemReview(e) {
+      e.preventDefault();
+      if (!state.inspectedItem) return;
+      const author = document.getElementById('ins-review-name').value.trim();
+      const text = document.getElementById('ins-review-text').value.trim();
+      if (!author || !text) return;
+
+      const cafe = getCafeById(state.activeCafeId);
+      const item = cafe.menu.find(m => m.id === state.inspectedItem.id);
+      item.itemReviews = item.itemReviews || [];
+      item.itemReviews.unshift({ author, text });
+      saveDatabase();
+
+      document.getElementById('ins-review-name').value = '';
+      document.getElementById('ins-review-text').value = '';
+      renderInspectedItemReviews(item);
+      showToast('Item review posted!');
+    }
+
+    // =========================================================================
+    // SNAP & SHARE SOCIAL PHOTO STUDIO WITH WATERMARK
+    // =========================================================================
+    let studioStream = null;
+    let studioFacingMode = 'environment';
+
+    function openSnapStudioModal() {
+      switchProfileSubTab('studio');
+      showToast('Snap & Share Studio opened!');
+    }
+
+    function shuffleSocialCaption() {
+      state.captionIndex = (state.captionIndex + 1) % SOCIAL_CAPTIONS.length;
+      document.getElementById('studio-caption').value = SOCIAL_CAPTIONS[state.captionIndex];
+      renderStudioCanvas();
+    }
+
+    function renderStudioCanvas() {
+      const canvas = document.getElementById('studio-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const cafe = getCafeById(state.activeCafeId);
+
+      const filterVal = document.getElementById('studio-filter').value || 'none';
+      const wmOpacity = parseFloat(document.getElementById('studio-wm-opacity').value || '0.9');
+      const showTableBadge = document.getElementById('studio-show-table-badge').checked;
+      const customCaption = document.getElementById('studio-caption').value.trim();
+      const watermarkLabel = cafe.watermarkText || `${cafe.name} • CeylonCafe`;
+      const wmPos = cafe.watermarkPos || 'bottom-right';
+
+      document.getElementById('studio-watermark-badge-info').textContent = `Watermark: "${watermarkLabel}" (${wmPos})`;
+      const shareCaption = customCaption || SOCIAL_CAPTIONS[state.captionIndex] || `Sipping & enjoying ${cafe.name} in ${cafe.city} (Table ${state.activeTable}) ☕✨ #CeylonCafe`;
+      document.getElementById('studio-generated-caption').textContent = `"${shareCaption}"`;
+
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.save();
+        ctx.filter = filterVal;
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        ctx.restore();
+
+        // Stamp Branded Cafe Watermark
+        ctx.save();
+        ctx.globalAlpha = wmOpacity;
+        ctx.font = 'bold 18px Inter, sans-serif';
+        const pad = 18;
+        const textWidth = ctx.measureText(watermarkLabel).width;
+        const boxW = textWidth + 32;
+        const boxH = 40;
+
+        let bx = canvas.width - boxW - pad;
+        let by = canvas.height - boxH - pad;
+
+        if (wmPos === 'bottom-left') {
+          bx = pad;
+          by = canvas.height - boxH - pad;
+        } else if (wmPos === 'top-right') {
+          bx = canvas.width - boxW - pad;
+          by = pad;
+        }
+
+        ctx.fillStyle = 'rgba(9, 9, 11, 0.82)';
+        ctx.beginPath();
+        ctx.roundRect(bx, by, boxW, boxH, 12);
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.8)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillText(`☕ ${watermarkLabel}`, bx + 14, by + 26);
+
+        // Optional Table Badge
+        if (showTableBadge) {
+          const badgeText = `Table ${state.activeTable}`;
+          const badgeW = ctx.measureText(badgeText).width + 24;
+          ctx.fillStyle = 'rgba(16, 185, 129, 0.9)';
+          ctx.beginPath();
+          ctx.roundRect(pad, canvas.height - 44 - pad, badgeW, 34, 10);
+          ctx.fill();
+          ctx.fillStyle = '#09090b';
+          ctx.font = 'bold 14px Inter, sans-serif';
+          ctx.fillText(badgeText, pad + 12, canvas.height - 22 - pad);
+        }
+
+        if (customCaption) {
+          ctx.font = 'bold 16px Inter, sans-serif';
+          const capW = Math.min(canvas.width - 36, ctx.measureText(customCaption).width + 28);
+          ctx.fillStyle = 'rgba(9, 9, 11, 0.75)';
+          ctx.beginPath();
+          ctx.roundRect(18, 18, capW, 36, 12);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText(customCaption, 32, 42, capW - 24);
+        }
+        ctx.restore();
+      };
+
+      img.onerror = () => {
+        ctx.fillStyle = '#18181b';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#f59e0b';
+        ctx.font = 'bold 20px Inter, sans-serif';
+        ctx.fillText(watermarkLabel, 30, canvas.height - 30);
+      };
+
+      img.src = state.studioUploadedImage || cafe.cover;
+    }
+
+    function handleStudioFileUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.studioUploadedImage = reader.result;
+        stopStudioCamera();
+        renderStudioCanvas();
+        showToast('Photo loaded with cafe watermark!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function startStudioCamera() {
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showToast('Camera API unavailable—use Upload Photo instead.');
+          return;
+        }
+        stopStudioCamera();
+        studioStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: studioFacingMode }, audio: false });
+        const videoEl = document.getElementById('studio-video');
+        videoEl.srcObject = studioStream;
+        videoEl.classList.remove('hidden');
+        document.getElementById('capture-photo-btn').classList.remove('hidden');
+        document.getElementById('flip-camera-btn').classList.remove('hidden');
+        showToast('Camera ready! Capture frame or flip camera.');
+      } catch (err) {
+        showToast('Could not access camera. You can upload any photo instead.');
+      }
+    }
+
+    function flipStudioCamera() {
+      studioFacingMode = studioFacingMode === 'environment' ? 'user' : 'environment';
+      startStudioCamera();
+    }
+
+    function captureCameraFrame() {
+      const videoEl = document.getElementById('studio-video');
+      if (!videoEl || videoEl.classList.contains('hidden')) return;
+      const tempCanvas = document.createElement('canvas');
+      tempCanvas.width = videoEl.videoWidth || 720;
+      tempCanvas.height = videoEl.videoHeight || 540;
+      const tCtx = tempCanvas.getContext('2d');
+      tCtx.drawImage(videoEl, 0, 0, tempCanvas.width, tempCanvas.height);
+      state.studioUploadedImage = tempCanvas.toDataURL('image/png');
+      stopStudioCamera();
+      renderStudioCanvas();
+      showToast('Photo captured and watermarked!');
+    }
+
+    function stopStudioCamera() {
+      if (studioStream) {
+        studioStream.getTracks().forEach(tr => tr.stop());
+        studioStream = null;
+      }
+      const videoEl = document.getElementById('studio-video');
+      if (videoEl) videoEl.classList.add('hidden');
+      const capBtn = document.getElementById('capture-photo-btn');
+      const flipBtn = document.getElementById('flip-camera-btn');
+      if (capBtn) capBtn.classList.add('hidden');
+      if (flipBtn) flipBtn.classList.add('hidden');
+    }
+
+    function downloadStampedPhoto() {
+      const canvas = document.getElementById('studio-canvas');
+      const cafe = getCafeById(state.activeCafeId);
+      const link = document.createElement('a');
+      link.download = `${cafe.id}-snap.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('Watermarked photo downloaded!');
+    }
+
+    async function shareSocialPlatform(platform) {
+      const caption = document.getElementById('studio-generated-caption').textContent.replace(/^"|"$/g, '');
+      const canvas = document.getElementById('studio-canvas');
+
+      if (platform === 'direct' && navigator.share) {
+        try {
+          canvas.toBlob(async (blob) => {
+            if (blob && navigator.canShare && navigator.canShare({ files: [new File([blob], 'cafe-snap.png', { type: 'image/png' })] })) {
+              await navigator.share({
+                title: 'CeylonCafe LK',
+                text: caption,
+                files: [new File([blob], 'cafe-snap.png', { type: 'image/png' })]
+              });
+            } else {
+              await navigator.share({ title: 'CeylonCafe LK', text: caption });
+            }
+          });
+          return;
+        } catch (_) {}
+      }
+
+      const encoded = encodeURIComponent(caption);
+      if (platform === 'whatsapp') {
+        window.open(`https://wa.me/?text=${encoded}`, '_blank', 'noopener,noreferrer');
+      } else if (platform === 'facebook') {
+        window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href)}&quote=${encoded}`, '_blank', 'noopener,noreferrer');
+      } else if (platform === 'x') {
+        window.open(`https://twitter.com/intent/tweet?text=${encoded}`, '_blank', 'noopener,noreferrer');
+      } else {
+        copyTextFallback(caption);
+        showToast(`Caption copied for ${platform.toUpperCase()}! Save the watermarked image and paste.`);
+      }
+    }
+
+    // =========================================================================
+    // CART & CHECKOUT WITH SERVICE CHARGE % & WHATSAPP / SMS + CRM
+    // =========================================================================
+    function addToCart(itemId) {
+      const cafe = getCafeById(state.activeCafeId);
+      const item = cafe.menu.find(m => m.id === itemId);
+      if (!item || !item.inStock) return;
+
+      const existing = state.cart.find(c => c.id === itemId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        state.cart.push({ id: item.id, name: item.name, price: Number(item.price), qty: 1 });
+      }
+      renderCafeMenuItems(cafe);
+      updateFloatingCartBar();
+      showToast(`Added ${item.name} to Table ${state.activeTable} order`);
+    }
+
+    function updateCartQty(itemId, delta) {
+      const idx = state.cart.findIndex(c => c.id === itemId);
+      if (idx === -1) return;
+      state.cart[idx].qty += delta;
+      if (state.cart[idx].qty <= 0) {
+        state.cart.splice(idx, 1);
+      }
+      const cafe = getCafeById(state.activeCafeId);
+      renderCafeMenuItems(cafe);
+      updateFloatingCartBar();
+      if (!document.getElementById('checkout-modal').classList.contains('hidden')) {
+        renderCheckoutModal();
+      }
+    }
+
+    function updateFloatingCartBar() {
+      const bar = document.getElementById('floating-cart-bar');
+      const countEl = document.getElementById('floating-cart-count');
+      const totalEl = document.getElementById('floating-cart-total');
+
+      const cafe = getCafeById(state.activeCafeId);
+      const scPct = Number(cafe.serviceChargePct || 0);
+      const qty = state.cart.reduce((s, i) => s + i.qty, 0);
+      const subtotal = state.cart.reduce((s, i) => s + (i.price * i.qty), 0);
+      const grandTotal = Math.round(subtotal * (1 + scPct / 100));
+
+      if (qty > 0 && !document.getElementById('view-cafe-profile').classList.contains('hidden')) {
+        bar.classList.remove('hidden');
+        countEl.textContent = qty;
+        totalEl.textContent = `Rs. ${grandTotal.toLocaleString()}`;
+      } else {
+        bar.classList.add('hidden');
+      }
+    }
+
+    function openCheckoutModal() {
+      if (state.cart.length === 0) return;
+      const cafe = getCafeById(state.activeCafeId);
+      document.getElementById('checkout-subtitle').textContent = `${cafe.name} • Table ${state.activeTable}`;
+      renderCheckoutModal();
+      document.getElementById('checkout-modal').classList.remove('hidden');
+    }
+
+    function closeCheckoutModal() {
+      document.getElementById('checkout-modal').classList.add('hidden');
+    }
+
+    function buildOrderMessageText(cafe, customerName, customerPhone, notes, scPct, subtotal, scAmount, grandTotal) {
+      const itemLines = state.cart.map(i => `• ${i.qty}x ${i.name} — Rs. ${(i.price * i.qty).toLocaleString()}`).join('\n');
+      return `ORDER — ${cafe.name.toUpperCase()}
+Table: ${state.activeTable}
+Customer: ${customerName} (${customerPhone})
+${itemLines}
+Subtotal: Rs. ${subtotal.toLocaleString()}
+Service Charge (${scPct}%): Rs. ${scAmount.toLocaleString()}
+TOTAL: Rs. ${grandTotal.toLocaleString()}
+Notes: ${notes}`;
+    }
+
+    function updateLiveOrderPreview() {
+      const cafe = getCafeById(state.activeCafeId);
+      const customerName = document.getElementById('checkout-name').value.trim() || 'Guest Customer';
+      const customerPhone = document.getElementById('checkout-phone').value.trim() || 'Not provided';
+      const notes = document.getElementById('checkout-notes').value.trim() || 'None';
+      const scPct = Number(cafe.serviceChargePct || 0);
+      const subtotal = state.cart.reduce((s, i) => s + (i.price * i.qty), 0);
+      const scAmount = Math.round(subtotal * (scPct / 100));
+      const grandTotal = subtotal + scAmount;
+      document.getElementById('checkout-live-preview').textContent =
+        buildOrderMessageText(cafe, customerName, customerPhone, notes, scPct, subtotal, scAmount, grandTotal);
+    }
+
+    function renderCheckoutModal() {
+      if (state.cart.length === 0) {
+        closeCheckoutModal();
+        return;
+      }
+
+      const cafe = getCafeById(state.activeCafeId);
+      const scPct = Number(cafe.serviceChargePct || 0);
+      const subtotal = state.cart.reduce((s, i) => s + (i.price * i.qty), 0);
+      const scAmount = Math.round(subtotal * (scPct / 100));
+      const grandTotal = subtotal + scAmount;
+
+      document.getElementById('checkout-items-list').innerHTML = state.cart.map(item => `
+        <div class="flex items-center justify-between gap-3 p-2.5 rounded-2xl bg-zinc-900 border border-white/10">
+          <div>
+            <h5 class="text-xs sm:text-sm font-bold text-white">${item.name}</h5>
+            <span class="text-[11px] text-zinc-400">Rs. ${item.price.toLocaleString()} each</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="updateCartQty('${item.id}', -1)" class="w-7 h-7 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold">-</button>
+            <span class="text-xs sm:text-sm font-extrabold text-amber-400 w-5 text-center">${item.qty}</span>
+            <button onclick="updateCartQty('${item.id}', 1)" class="w-7 h-7 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold">+</button>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('checkout-subtotal').textContent = `Rs. ${subtotal.toLocaleString()}`;
+      document.getElementById('checkout-sc-pct').textContent = scPct;
+      document.getElementById('checkout-sc-amount').textContent = `Rs. ${scAmount.toLocaleString()}`;
+      document.getElementById('checkout-grand-total').textContent = `Rs. ${grandTotal.toLocaleString()}`;
+      updateLiveOrderPreview();
+    }
+
+    function submitOrderDispatch(channel) {
+      if (state.cart.length === 0) return;
+      const cafe = getCafeById(state.activeCafeId);
+      const customerName = document.getElementById('checkout-name').value.trim() || 'Guest Customer';
+      const customerPhone = document.getElementById('checkout-phone').value.trim() || 'Not provided';
+      const notes = document.getElementById('checkout-notes').value.trim() || 'None';
+
+      const scPct = Number(cafe.serviceChargePct || 0);
+      const subtotal = state.cart.reduce((s, i) => s + (i.price * i.qty), 0);
+      const scAmount = Math.round(subtotal * (scPct / 100));
+      const grandTotal = subtotal + scAmount;
+
+      const orderId = 'ORD-' + Math.floor(1000 + Math.random() * 9000);
+      const channelLabel = channel === 'whatsapp' ? 'WhatsApp' : channel === 'sms' ? 'SMS' : 'Kitchen QR';
+
+      const newOrder = {
+        id: orderId,
+        table: state.activeTable,
+        customerName,
+        customerPhone,
+        notes,
+        items: structuredClone(state.cart),
+        subtotal,
+        serviceChargePct: scPct,
+        serviceChargeAmount: scAmount,
+        grandTotal,
+        channel: channelLabel,
+        status: 'New Order',
+        time: 'Just now'
+      };
+
+      cafe.orders = cafe.orders || [];
+      cafe.orders.unshift(newOrder);
+
+      cafe.customers = cafe.customers || [];
+      const existingCust = cafe.customers.find(c =>
+        (customerPhone !== 'Not provided' && c.phone === customerPhone) ||
+        c.name.toLowerCase() === customerName.toLowerCase()
+      );
+      if (existingCust) {
+        existingCust.ordersCount += 1;
+        existingCust.totalSpend += grandTotal;
+        existingCust.lastOrderTime = 'Just now';
+        if (customerPhone !== 'Not provided') existingCust.phone = customerPhone;
+      } else {
+        cafe.customers.unshift({
+          name: customerName,
+          phone: customerPhone,
+          ordersCount: 1,
+          totalSpend: grandTotal,
+          lastOrderTime: 'Just now'
+        });
+      }
+
+      saveDatabase();
+
+      const formattedMessage = `Order ID: ${orderId}\n` +
+        buildOrderMessageText(cafe, customerName, customerPhone, notes, scPct, subtotal, scAmount, grandTotal);
+
+      document.getElementById('receipt-message-box').textContent = formattedMessage;
+      document.getElementById('receipt-summary-text').textContent =
+        `Saved to ${cafe.name}'s Live Orders & CRM (${channelLabel}).`;
+
+      const cleanPhone = (cafe.phone || '').replace(/\D/g, '');
+      if (channel === 'whatsapp' && cleanPhone) {
+        window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(formattedMessage)}`, '_blank', 'noopener,noreferrer');
+      } else if (channel === 'sms' && cleanPhone) {
+        window.location.href = `sms:${cleanPhone}?body=${encodeURIComponent(formattedMessage)}`;
+      }
+
+      state.cart = [];
+      document.getElementById('checkout-notes').value = '';
+      closeCheckoutModal();
+      renderCafeMenuItems(cafe);
+      updateFloatingCartBar();
+      document.getElementById('owner-order-badge').classList.remove('hidden');
+      document.getElementById('order-receipt-modal').classList.remove('hidden');
+    }
+
+    function closeOrderReceiptModal() {
+      document.getElementById('order-receipt-modal').classList.add('hidden');
+    }
+
+    function copyReceiptMessage() {
+      const txt = document.getElementById('receipt-message-box').textContent;
+      copyTextFallback(txt);
+      showToast('Order message copied!');
+    }
+
+    // =========================================================================
+    // REVIEWS LOGIC (TAB & MODAL)
+    // =========================================================================
+    function setReviewRating(rating) {
+      state.reviewRating = rating;
+      const btns = document.querySelectorAll('#star-rating-picker .star-pick');
+      btns.forEach((b, idx) => {
+        b.className = idx < rating ? 'star-pick text-2xl text-amber-400' : 'star-pick text-2xl text-zinc-600';
+      });
+    }
+
+    function openPlaceReviewModal() {
+      document.getElementById('place-review-modal').classList.remove('hidden');
+    }
+
+    function closePlaceReviewModal() {
+      document.getElementById('place-review-modal').classList.add('hidden');
+    }
+
+    function setModalReviewRating(rating) {
+      state.modalReviewRating = rating;
+      const btns = document.querySelectorAll('#modal-star-picker .m-star-pick');
+      btns.forEach((b, idx) => {
+        b.className = idx < rating ? 'm-star-pick text-2xl text-amber-400' : 'm-star-pick text-2xl text-zinc-600';
+      });
+    }
+
+    function submitModalCafeReview(e) {
+      e.preventDefault();
+      const author = document.getElementById('modal-review-author').value.trim();
+      const highlight = document.getElementById('modal-review-highlight').value;
+      const comment = document.getElementById('modal-review-comment').value.trim();
+      if (!author || !comment) return;
+
+      const cafe = getCafeById(state.activeCafeId);
+      cafe.reviews.unshift({
+        author,
+        rating: state.modalReviewRating,
+        highlight,
+        comment,
+        date: 'Just now'
+      });
+      saveDatabase();
+      document.getElementById('modal-review-author').value = '';
+      document.getElementById('modal-review-comment').value = '';
+      closePlaceReviewModal();
+      renderCafeProfile();
+      renderCafeReviews();
+      showToast('Review submitted!');
+    }
+
+    function submitCafeReview(e) {
+      e.preventDefault();
+      const author = document.getElementById('review-author').value.trim();
+      const highlight = document.getElementById('review-highlight').value;
+      const comment = document.getElementById('review-comment').value.trim();
+      if (!author || !comment) return;
+
+      const cafe = getCafeById(state.activeCafeId);
+      cafe.reviews.unshift({
+        author,
+        rating: state.reviewRating,
+        highlight,
+        comment,
+        date: 'Just now'
+      });
+      saveDatabase();
+
+      document.getElementById('review-author').value = '';
+      document.getElementById('review-comment').value = '';
+      setReviewRating(5);
+      renderCafeProfile();
+      renderCafeReviews();
+      showToast('Review published!');
+    }
+
+    function renderCafeReviews() {
+      const cafe = getCafeById(state.activeCafeId);
+      const list = document.getElementById('cafe-reviews-list');
+      list.innerHTML = cafe.reviews.map(r => {
+        const stars = Array.from({ length: 5 }, (_, i) =>
+          `<i class="fa-solid fa-star ${i < r.rating ? 'text-amber-400' : 'text-zinc-700'} text-xs"></i>`
+        ).join('');
+        return `
+          <div class="glass-panel rounded-3xl p-5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-full bg-amber-500/20 text-amber-400 font-bold text-xs flex items-center justify-center">
+                  ${r.author.charAt(0).toUpperCase()}
+                </div>
+                <div>
+                  <h4 class="text-sm font-bold text-white">${r.author}</h4>
+                  <div class="flex items-center gap-1">${stars}</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                ${r.highlight ? `<span class="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 text-[11px] font-bold">${r.highlight}</span>` : ''}
+                <span class="text-xs text-zinc-500">${r.date}</span>
+              </div>
+            </div>
+            <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed pt-1">${r.comment}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // SHOP OWNER SIGN UP, LOG IN & ACCOUNT ISOLATION
+    // =========================================================================
+    function openOwnerAuthModal(tab) {
+      switchAuthModalTab(tab || 'login');
+      document.getElementById('owner-auth-modal').classList.remove('hidden');
+    }
+
+    function closeOwnerAuthModal() {
+      document.getElementById('owner-auth-modal').classList.add('hidden');
+    }
+
+    function switchAuthModalTab(tab) {
+      const loginTab = document.getElementById('auth-tab-login');
+      const signupTab = document.getElementById('auth-tab-signup');
+      const loginForm = document.getElementById('owner-login-form');
+      const signupForm = document.getElementById('owner-signup-form');
+
+      if (tab === 'signup') {
+        signupTab.className = 'px-4 py-2 rounded-xl text-xs font-extrabold bg-amber-500 text-zinc-950';
+        loginTab.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-white/5 text-zinc-300 hover:bg-white/10';
+        signupForm.classList.remove('hidden');
+        loginForm.classList.add('hidden');
+      } else {
+        loginTab.className = 'px-4 py-2 rounded-xl text-xs font-extrabold bg-amber-500 text-zinc-950';
+        signupTab.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-white/5 text-zinc-300 hover:bg-white/10';
+        loginForm.classList.remove('hidden');
+        signupForm.classList.add('hidden');
+      }
+    }
+
+    function oneClickDemoLogin() {
+      state.loggedInCafeId = 'kandy-lakeview-brew';
+      state.ownerPinUnlockedForCafeId = null;
+      saveDatabase();
+      closeOwnerAuthModal();
+      switchView('owner');
+      showToast('1-Click Demo Login: Kandy Lakeview Brew');
+    }
+
+    function handleOwnerLogin(e) {
+      e.preventDefault();
+      const ident = document.getElementById('login-identifier').value.trim().toLowerCase();
+      const pw = document.getElementById('login-password').value;
+
+      const match = state.cafes.find(c => {
+        const acc = c.ownerAccount || {};
+        const phoneNormalized = (c.phone || '').replace(/\D/g, '');
+        const identDigits = ident.replace(/\D/g, '');
+        const emailMatch =
+          (acc.email || '').toLowerCase() === ident ||
+          c.id.toLowerCase() === ident ||
+          (identDigits.length >= 7 && phoneNormalized.includes(identDigits));
+        const pwMatch = !acc.password || acc.password === pw;
+        return emailMatch && pwMatch;
+      });
+
+      if (!match) {
+        showToast('Invalid owner credentials. Try 1-Click Demo Login or Sign Up.');
+        return;
+      }
+
+      state.loggedInCafeId = match.id;
+      state.ownerPinUnlockedForCafeId = null;
+      saveDatabase();
+      closeOwnerAuthModal();
+      switchView('owner');
+      showToast(`Signed in to ${match.name} (${match.city})`);
+    }
+
+    function handleOwnerSignup(e) {
+      e.preventDefault();
+      const ownerName = document.getElementById('signup-owner-name').value.trim() || 'Cafe Owner';
+      const name = document.getElementById('signup-cafe-name').value.trim();
+      const city = document.getElementById('signup-cafe-city').value;
+      const email = document.getElementById('signup-email').value.trim().toLowerCase();
+      const password = document.getElementById('signup-password').value;
+      const phone = document.getElementById('signup-phone').value.trim();
+      const cover = document.getElementById('signup-cover-preset').value;
+      const address = document.getElementById('signup-address').value.trim();
+      const description = document.getElementById('signup-desc').value.trim();
+
+      const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + Math.floor(10 + Math.random() * 89);
+
+      const newCafe = {
+        id: slug,
+        name,
+        city,
+        address,
+        phone,
+        hours: '8:00 AM – 10:00 PM',
+        isOpen: true,
+        serviceChargePct: 10,
+        watermarkText: `${name} • ${city}`,
+        watermarkPos: 'bottom-right',
+        ownerAccount: {
+          ownerName,
+          email,
+          password,
+          pin: ''
+        },
+        tags: ['Smart QR Menu', '3D Menu', city],
+        cover,
+        description,
+        tables: [
+          { code: 'T-01', zone: 'Main Hall', note: `Welcome to ${name}! Scan & order.` },
+          { code: 'T-02', zone: 'Veranda', note: 'Relax & order from your seat.' }
+        ],
+        menu: [
+          {
+            id: `${slug}-m1`,
+            name: 'Ceylon Signature Brew',
+            category: 'Coffee & Espresso',
+            price: 850,
+            desc: 'Freshly brewed Ceylon coffee prepared to order.',
+            inStock: true,
+            shape3d: 'cup',
+            image: 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=600&q=80',
+            texture3d: '',
+            videoUrl: '',
+            itemReviews: []
+          }
+        ],
+        reviews: [
+          { author: 'CeylonCafe LK', rating: 5, highlight: 'Fast QR Service', comment: `Welcome to ${name}!`, date: 'Today' }
+        ],
+        orders: [],
+        customers: []
+      };
+
+      state.cafes.unshift(newCafe);
+      state.loggedInCafeId = newCafe.id;
+      state.ownerPinUnlockedForCafeId = newCafe.id;
+      saveDatabase();
+      e.target.reset();
+      closeOwnerAuthModal();
+      renderExploreCafes();
+      switchView('owner');
+      showToast(`Created ${name} & isolated owner account!`);
+    }
+
+    function logoutOwnerAccount() {
+      state.loggedInCafeId = null;
+      state.ownerPinUnlockedForCafeId = null;
+      saveDatabase();
+      updateHeaderAuthButton();
+      switchView('explore');
+      showToast('Logged out of Shop Owner Portal.');
+    }
+
+    // =========================================================================
+    // OWNER PORTAL RENDERING & MANAGEMENT
+    // =========================================================================
+    function renderOwnerPortal() {
+      document.getElementById('owner-order-badge').classList.add('hidden');
+      const cafe = getActiveOwnerCafe();
+      if (!cafe) {
+        openOwnerAuthModal('login');
+        return;
+      }
+
+      const pin = (cafe.ownerAccount && cafe.ownerAccount.pin) ? cafe.ownerAccount.pin.trim() : '';
+      const isPinLocked = pin.length === 4 && state.ownerPinUnlockedForCafeId !== cafe.id;
+
+      document.getElementById('owner-pin-lock').classList.toggle('hidden', !isPinLocked);
+      document.getElementById('owner-dashboard-content').classList.toggle('hidden', isPinLocked);
+
+      if (isPinLocked) return;
+
+      document.getElementById('owner-portal-title').textContent = `${cafe.name} — Merchant Portal`;
+      const ownerDisplay = (cafe.ownerAccount && cafe.ownerAccount.ownerName)
+        ? `${cafe.ownerAccount.ownerName} • ${cafe.city}`
+        : `${cafe.city} • ${(cafe.ownerAccount && cafe.ownerAccount.email) || cafe.id}`;
+      document.getElementById('owner-account-badge').textContent = ownerDisplay;
+
+      switchOwnerTab(state.ownerActiveTab);
+    }
+
+    function unlockOwnerWithPin() {
+      const cafe = getActiveOwnerCafe();
+      if (!cafe) return;
+      const entered = document.getElementById('owner-pin-input').value.trim();
+      if (entered === cafe.ownerAccount.pin) {
+        state.ownerPinUnlockedForCafeId = cafe.id;
+        document.getElementById('owner-pin-input').value = '';
+        renderOwnerPortal();
+        showToast('PIN verified!');
+      } else {
+        showToast('Incorrect 4-digit PIN.');
+      }
+    }
+
+    function switchOwnerTab(tab) {
+      state.ownerActiveTab = tab;
+      const panels = ['orders', 'menu', 'tables', 'settings', 'crm', 'reviews'];
+      panels.forEach(p => {
+        const btn = document.getElementById(`owner-tab-${p}`);
+        const panel = document.getElementById(`owner-panel-${p}`);
+        if (p === tab) {
+          btn.className = 'px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-amber-500 text-zinc-950 flex items-center gap-2 shrink-0';
+          panel.classList.remove('hidden');
+        } else {
+          btn.className = 'px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-white/5 text-zinc-300 hover:bg-white/10 flex items-center gap-2 shrink-0';
+          panel.classList.add('hidden');
+        }
+      });
+
+      if (tab === 'orders') renderOwnerOrders();
+      if (tab === 'menu') renderOwnerMenuList();
+      if (tab === 'tables') renderOwnerTablesAndQR();
+      if (tab === 'settings') populateOwnerSettingsForm();
+      if (tab === 'crm') renderOwnerCrm();
+      if (tab === 'reviews') renderOwnerReviewsModeration();
+    }
+
+    function renderOwnerOrders() {
+      const cafe = getActiveOwnerCafe();
+      const orders = cafe.orders || [];
+      document.getElementById('live-orders-count').textContent = orders.length;
+      const container = document.getElementById('owner-orders-list');
+
+      if (orders.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full glass-panel rounded-3xl p-8 text-center space-y-2">
+            <i class="fa-solid fa-receipt text-3xl text-zinc-600"></i>
+            <h4 class="text-base font-bold text-white">No orders for ${cafe.name} yet</h4>
+            <p class="text-xs text-zinc-400">Open ${cafe.name} in Explore Cafes, add items, and test QR checkout to see orders appear here.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = orders.map(ord => `
+        <div class="glass-panel rounded-3xl p-5 space-y-3 border-l-4 ${ord.status === 'Completed' ? 'border-l-emerald-500 opacity-75' : 'border-l-amber-400'}">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-xl bg-amber-500 text-zinc-950 text-xs font-black">${ord.table}</span>
+              <span class="text-xs font-bold text-zinc-400">${ord.id} • ${ord.channel || 'QR'} • ${ord.time}</span>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${
+              ord.status === 'Completed' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'
+            }">${ord.status}</span>
+          </div>
+
+          <div class="text-xs text-zinc-300">
+            <span class="font-semibold text-white">Customer:</span> ${ord.customerName} (${ord.customerPhone || 'N/A'})
+            ${ord.notes && ord.notes !== 'None' ? `<span class="block text-amber-300 mt-0.5">Note: ${ord.notes}</span>` : ''}
+          </div>
+
+          <div class="bg-zinc-900/90 rounded-2xl p-3 space-y-1.5 border border-white/5">
+            ${ord.items.map(i => `
+              <div class="flex justify-between text-xs">
+                <span class="text-zinc-200"><strong class="text-amber-400">${i.qty}x</strong> ${i.name}</span>
+                <span class="text-zinc-400">Rs. ${(i.price * i.qty).toLocaleString()}</span>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="flex items-center justify-between pt-1">
+            <span class="text-sm font-black text-white">Grand Total: Rs. ${Number(ord.grandTotal || ord.total || 0).toLocaleString()}</span>
+            ${
+              ord.status !== 'Completed'
+                ? `<button onclick="completeOwnerOrder('${ord.id}')" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-extrabold text-xs transition">
+                    <i class="fa-solid fa-check mr-1"></i> Mark Served
+                  </button>`
+                : `<span class="text-xs text-emerald-400 font-semibold"><i class="fa-solid fa-circle-check mr-1"></i>Served</span>`
+            }
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function completeOwnerOrder(orderId) {
+      const cafe = getActiveOwnerCafe();
+      const ord = (cafe.orders || []).find(o => o.id === orderId);
+      if (ord) {
+        ord.status = 'Completed';
+        saveDatabase();
+        renderOwnerOrders();
+        showToast(`Order ${orderId} marked as served.`);
+      }
+    }
+
+    function handleAssetFileUpload(e, targetInputId) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (file.size > 1800000) {
+        showToast('Large file detected—pasting a URL is recommended for large videos/images.');
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById(targetInputId).value = reader.result;
+        showToast('Media file attached!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderOwnerMenuList() {
+      const cafe = getActiveOwnerCafe();
+      const container = document.getElementById('owner-menu-list');
+      container.innerHTML = cafe.menu.map(item => `
+        <div class="glass-panel rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <img src="${item.image}" alt="${item.name}" onerror="this.src='https://placehold.co/200x200/18181b/f59e0b?text=Item'" class="w-16 h-16 rounded-xl object-cover shrink-0" />
+            <div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[10px] font-bold uppercase text-amber-400">${item.category}</span>
+                <span class="px-1.5 py-0.5 rounded bg-white/10 text-zinc-300 text-[10px] font-bold uppercase">${item.shape3d || 'cup'}</span>
+                ${item.texture3d ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold">3D Wrap</span>` : ''}
+                ${item.videoUrl ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">Video</span>` : ''}
+              </div>
+              <h4 class="text-sm font-bold text-white">${item.name}</h4>
+              <p class="text-xs font-extrabold text-zinc-300 mt-0.5">Rs. ${Number(item.price).toLocaleString()}</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 self-end sm:self-center">
+            <button onclick="toggleOwnerItemStock('${item.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+              item.inStock
+                ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+                : 'bg-red-500/15 border-red-500/40 text-red-300'
+            }">
+              ${item.inStock ? 'In Stock' : 'Sold Out'}
+            </button>
+            <button onclick="startEditOwnerMenuItem('${item.id}')" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-amber-500/20 text-zinc-300 hover:text-amber-300 flex items-center justify-center transition" title="Edit Item">
+              <i class="fa-solid fa-pen text-xs"></i>
+            </button>
+            <button onclick="deleteOwnerMenuItem('${item.id}')" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-red-500/20 text-zinc-400 hover:text-red-400 flex items-center justify-center transition" title="Delete Item">
+              <i class="fa-solid fa-trash-can text-xs"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function startEditOwnerMenuItem(itemId) {
+      const cafe = getActiveOwnerCafe();
+      const item = cafe.menu.find(m => m.id === itemId);
+      if (!item) return;
+
+      document.getElementById('menu-form-title').textContent = 'Edit Menu Item';
+      document.getElementById('cancel-edit-menu-btn').classList.remove('hidden');
+      document.getElementById('edit-menu-item-id').value = item.id;
+      document.getElementById('menu-item-name').value = item.name;
+      document.getElementById('menu-item-category').value = item.category;
+      document.getElementById('menu-item-price').value = item.price;
+      document.getElementById('menu-item-desc').value = item.desc;
+      document.getElementById('menu-item-image').value = item.image || '';
+      document.getElementById('menu-item-3d-shape').value = item.shape3d || 'cup';
+      document.getElementById('menu-item-3d-texture').value = item.texture3d || '';
+      document.getElementById('menu-item-video').value = item.videoUrl || '';
+      document.getElementById('menu-submit-btn').textContent = 'Update Menu Item';
+    }
+
+    function cancelEditMenuItem() {
+      document.getElementById('menu-form-title').textContent = 'Add Menu Item';
+      document.getElementById('cancel-edit-menu-btn').classList.add('hidden');
+      document.getElementById('edit-menu-item-id').value = '';
+      document.getElementById('menu-item-name').value = '';
+      document.getElementById('menu-item-price').value = '';
+      document.getElementById('menu-item-desc').value = '';
+      document.getElementById('menu-item-image').value = '';
+      document.getElementById('menu-item-3d-shape').value = 'cup';
+      document.getElementById('menu-item-3d-texture').value = '';
+      document.getElementById('menu-item-video').value = '';
+      document.getElementById('menu-submit-btn').textContent = '+ Save Menu Item';
+    }
+
+    function saveOwnerMenuItem(e) {
+      e.preventDefault();
+      const cafe = getActiveOwnerCafe();
+      const editId = document.getElementById('edit-menu-item-id').value;
+      const name = document.getElementById('menu-item-name').value.trim();
+      const category = document.getElementById('menu-item-category').value;
+      const price = parseInt(document.getElementById('menu-item-price').value, 10) || 500;
+      const desc = document.getElementById('menu-item-desc').value.trim();
+      const image = document.getElementById('menu-item-image').value.trim() ||
+        'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=600&q=80';
+      const shape3d = document.getElementById('menu-item-3d-shape').value || 'cup';
+      const texture3d = document.getElementById('menu-item-3d-texture').value.trim();
+      const videoUrl = document.getElementById('menu-item-video').value.trim();
+
+      if (editId) {
+        const existing = cafe.menu.find(m => m.id === editId);
+        if (existing) {
+          existing.name = name;
+          existing.category = category;
+          existing.price = price;
+          existing.desc = desc;
+          existing.image = image;
+          existing.shape3d = shape3d;
+          existing.texture3d = texture3d;
+          existing.videoUrl = videoUrl;
+        }
+        showToast(`Updated "${name}"`);
+      } else {
+        cafe.menu.unshift({
+          id: `${cafe.id}-m-${Date.now()}`,
+          name,
+          category,
+          price,
+          desc,
+          inStock: true,
+          shape3d,
+          image,
+          texture3d,
+          videoUrl,
+          itemReviews: []
+        });
+        showToast(`Added "${name}" to ${cafe.name}`);
+      }
+
+      saveDatabase();
+      cancelEditMenuItem();
+      renderOwnerMenuList();
+    }
+
+    function toggleOwnerItemStock(itemId) {
+      const cafe = getActiveOwnerCafe();
+      const item = cafe.menu.find(m => m.id === itemId);
+      if (item) {
+        item.inStock = !item.inStock;
+        saveDatabase();
+        renderOwnerMenuList();
+      }
+    }
+
+    function deleteOwnerMenuItem(itemId) {
+      const cafe = getActiveOwnerCafe();
+      cafe.menu = cafe.menu.filter(m => m.id !== itemId);
+      saveDatabase();
+      renderOwnerMenuList();
+      showToast('Menu item removed.');
+    }
+
+    // --- Tables & Printable QR Generator (Add, Edit, Delete, Test Scan, PNG Download) ---
+    function startEditTable(code) {
+      const cafe = getActiveOwnerCafe();
+      const t = (cafe.tables || []).find(item => item.code === code);
+      if (!t) return;
+      document.getElementById('table-form-title').textContent = `Edit Table ${t.code}`;
+      document.getElementById('cancel-edit-table-btn').classList.remove('hidden');
+      document.getElementById('edit-table-original-code').value = t.code;
+      document.getElementById('new-table-code').value = t.code;
+      document.getElementById('new-table-zone').value = t.zone || '';
+      document.getElementById('new-table-note').value = t.note || '';
+      document.getElementById('table-submit-btn').textContent = 'Update Table QR';
+    }
+
+    function cancelEditTable() {
+      document.getElementById('table-form-title').textContent = 'Add / Customize Table';
+      document.getElementById('cancel-edit-table-btn').classList.add('hidden');
+      document.getElementById('edit-table-original-code').value = '';
+      document.getElementById('new-table-code').value = '';
+      document.getElementById('new-table-zone').value = '';
+      document.getElementById('new-table-note').value = '';
+      document.getElementById('table-submit-btn').textContent = '+ Create Table QR';
+    }
+
+    function deleteTableProfile(code) {
+      const cafe = getActiveOwnerCafe();
+      cafe.tables = (cafe.tables || []).filter(t => t.code !== code);
+      saveDatabase();
+      renderOwnerTablesAndQR();
+      showToast(`Removed table ${code}`);
+    }
+
+    function downloadQrCardPng(idx, code) {
+      const cafe = getActiveOwnerCafe();
+      const holder = document.getElementById(`qr-holder-${idx}`);
+      if (!holder) return;
+      const qrImg = holder.querySelector('img');
+      const qrCanvas = holder.querySelector('canvas');
+      const srcUrl = qrImg ? qrImg.src : (qrCanvas ? qrCanvas.toDataURL('image/png') : '');
+      if (!srcUrl) return;
+
+      const cardCanvas = document.createElement('canvas');
+      cardCanvas.width = 420;
+      cardCanvas.height = 500;
+      const ctx = cardCanvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, cardCanvas.width, cardCanvas.height);
+
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 8;
+      ctx.strokeRect(12, 12, cardCanvas.width - 24, cardCanvas.height - 24);
+
+      ctx.fillStyle = '#09090b';
+      ctx.font = 'bold 22px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(cafe.name, cardCanvas.width / 2, 62);
+
+      ctx.fillStyle = '#d97706';
+      ctx.font = 'bold 18px Inter, sans-serif';
+      ctx.fillText(`TABLE ${code}`, cardCanvas.width / 2, 95);
+
+      const img = new Image();
+      img.onload = () => {
+        ctx.drawImage(img, 110, 125, 200, 200);
+        ctx.fillStyle = '#52525b';
+        ctx.font = '14px Inter, sans-serif';
+        ctx.fillText('Scan to view 3D menu & order', cardCanvas.width / 2, 375);
+
+        const a = document.createElement('a');
+        a.download = `${cafe.id}-${code}-qr.png`;
+        a.href = cardCanvas.toDataURL('image/png');
+        a.click();
+        showToast(`Downloaded ${code} QR card PNG!`);
+      };
+      img.src = srcUrl;
+    }
+
+    function saveCafeTableProfile(e) {
+      e.preventDefault();
+      const cafe = getActiveOwnerCafe();
+      const origCode = document.getElementById('edit-table-original-code').value;
+      const code = document.getElementById('new-table-code').value.trim().toUpperCase();
+      const zone = document.getElementById('new-table-zone').value.trim() || 'Dining Area';
+      const note = document.getElementById('new-table-note').value.trim() || `Welcome to ${cafe.name}!`;
+
+      cafe.tables = cafe.tables || [];
+      if (origCode) {
+        const idx = cafe.tables.findIndex(t => t.code === origCode);
+        if (idx !== -1) {
+          cafe.tables[idx] = { code, zone, note };
+        }
+        showToast(`Updated table ${code}!`);
+      } else {
+        cafe.tables.push({ code, zone, note });
+        showToast(`Table ${code} QR created!`);
+      }
+
+      saveDatabase();
+      cancelEditTable();
+      renderOwnerTablesAndQR();
+    }
+
+    function renderOwnerTablesAndQR() {
+      const cafe = getActiveOwnerCafe();
+      const tables = cafe.tables || [];
+      const zone = document.getElementById('printable-qr-zone');
+
+      zone.innerHTML = tables.map((t, idx) => `
+        <div class="bg-white text-zinc-950 rounded-3xl p-5 text-center shadow-xl border-2 border-amber-400 flex flex-col items-center justify-between gap-3">
+          <div class="w-full">
+            <div class="flex items-center justify-between text-[10px] font-black uppercase tracking-widest text-amber-600">
+              <span>CeylonCafe QR</span>
+              <div class="flex items-center gap-1.5">
+                <button onclick="startEditTable('${t.code}')" class="px-2 py-0.5 rounded bg-zinc-200 hover:bg-zinc-300 text-zinc-900">Edit</button>
+                <button onclick="deleteTableProfile('${t.code}')" class="px-2 py-0.5 rounded bg-red-100 hover:bg-red-200 text-red-700">Del</button>
+              </div>
+            </div>
+            <h4 class="text-base font-black text-zinc-900 mt-1">${cafe.name}</h4>
+            <div class="inline-block mt-1 px-3 py-0.5 rounded-full bg-zinc-900 text-amber-400 text-xs font-extrabold">
+              ${t.code} • ${t.zone || 'Table'}
+            </div>
+          </div>
+
+          <div id="qr-holder-${idx}" class="p-2.5 bg-zinc-100 rounded-2xl flex items-center justify-center min-h-[148px]"></div>
+
+          <p class="text-[11px] text-zinc-600 leading-tight">${t.note || 'Scan to inspect 3D menu & order'}</p>
+
+          <div class="w-full grid grid-cols-2 gap-2">
+            <button onclick="openCafeProfile('${cafe.id}', '${t.code}')" class="py-2 px-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-amber-400 text-xs font-extrabold transition">
+              <i class="fa-solid fa-mobile-screen-button mr-1"></i> Test Scan
+            </button>
+            <button onclick="downloadQrCardPng(${idx}, '${t.code}')" class="py-2 px-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-extrabold transition">
+              <i class="fa-solid fa-download mr-1"></i> PNG Card
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      tables.forEach((t, idx) => {
+        const holder = document.getElementById(`qr-holder-${idx}`);
+        if (!holder) return;
+        holder.innerHTML = '';
+        const base = window.location.href.split('?')[0];
+        const qrUrl = `${base}?cafe=${encodeURIComponent(cafe.id)}&table=${encodeURIComponent(t.code)}`;
+        if (typeof QRCode !== 'undefined') {
+          new QRCode(holder, {
+            text: qrUrl,
+            width: 128,
+            height: 128,
+            colorDark: '#09090b',
+            colorLight: '#ffffff',
+            correctLevel: QRCode.CorrectLevel.M
+          });
+        }
+      });
+    }
+
+    function populateOwnerSettingsForm() {
+      const cafe = getActiveOwnerCafe();
+      document.getElementById('set-cafe-name').value = cafe.name || '';
+      document.getElementById('set-cafe-city').value = cafe.city || 'Kandy';
+      document.getElementById('set-cafe-phone').value = cafe.phone || '';
+      document.getElementById('set-service-charge').value = cafe.serviceChargePct ?? 10;
+      document.getElementById('set-owner-pin').value = (cafe.ownerAccount && cafe.ownerAccount.pin) || '';
+      document.getElementById('set-watermark-text').value = cafe.watermarkText || cafe.name;
+      document.getElementById('set-watermark-pos').value = cafe.watermarkPos || 'bottom-right';
+      const coverSel = document.getElementById('set-cover-preset');
+      if ([...coverSel.options].some(o => o.value === cafe.cover)) {
+        coverSel.value = cafe.cover;
+      }
+      document.getElementById('set-cafe-desc').value = cafe.description || '';
+    }
+
+    function saveOwnerSettings(e) {
+      e.preventDefault();
+      const cafe = getActiveOwnerCafe();
+      cafe.name = document.getElementById('set-cafe-name').value.trim();
+      cafe.city = document.getElementById('set-cafe-city').value;
+      cafe.phone = document.getElementById('set-cafe-phone').value.trim();
+      cafe.serviceChargePct = Math.max(0, Math.min(35, parseFloat(document.getElementById('set-service-charge').value) || 0));
+      const pinVal = document.getElementById('set-owner-pin').value.trim();
+      cafe.ownerAccount = cafe.ownerAccount || {};
+      cafe.ownerAccount.pin = pinVal;
+      if (pinVal.length === 4) {
+        state.ownerPinUnlockedForCafeId = cafe.id;
+      }
+      cafe.watermarkText = document.getElementById('set-watermark-text').value.trim() || cafe.name;
+      cafe.watermarkPos = document.getElementById('set-watermark-pos').value;
+      cafe.cover = document.getElementById('set-cover-preset').value || cafe.cover;
+      cafe.description = document.getElementById('set-cafe-desc').value.trim();
+
+      saveDatabase();
+      updateHeaderAuthButton();
+      renderOwnerPortal();
+      showToast('Cafe branding, service charge % & watermark saved!');
+    }
+
+    function renderOwnerCrm() {
+      const cafe = getActiveOwnerCafe();
+      const query = (document.getElementById('crm-search-input')?.value || '').trim().toLowerCase();
+      const promo = (document.getElementById('crm-promo-text')?.value || '').trim();
+      const customers = (cafe.customers || []).filter(c =>
+        !query ||
+        (c.name || '').toLowerCase().includes(query) ||
+        (c.phone || '').toLowerCase().includes(query)
+      );
+      const tbody = document.getElementById('owner-crm-tbody');
+
+      if (customers.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-xs text-zinc-400">No matching customers found. Orders placed via Smart QR Checkout appear here automatically.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = customers.map(c => {
+        const cleanNum = (c.phone || '').replace(/\D/g, '');
+        const msg = `Hi ${c.name}, thank you for visiting ${cafe.name}! ${promo}`;
+        return `
+          <tr>
+            <td class="py-3 px-3 font-bold text-white">${c.name}</td>
+            <td class="py-3 px-3 text-zinc-300 font-mono text-xs">${c.phone || 'N/A'}</td>
+            <td class="py-3 px-3 text-amber-400 font-bold">${c.ordersCount}</td>
+            <td class="py-3 px-3 text-emerald-300 font-extrabold">Rs. ${Number(c.totalSpend || 0).toLocaleString()}</td>
+            <td class="py-3 px-3 flex items-center gap-2">
+              ${cleanNum ? `
+                <a href="https://wa.me/${cleanNum}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 text-xs font-bold hover:bg-emerald-500/30">
+                  <i class="fa-brands fa-whatsapp"></i> WhatsApp
+                </a>
+                <a href="sms:${cleanNum}?body=${encodeURIComponent(msg)}" class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 text-xs font-bold hover:bg-amber-500/30">
+                  <i class="fa-solid fa-comment-sms"></i> SMS
+                </a>
+              ` : `<span class="text-xs text-zinc-500">—</span>`}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function exportCrmCsv() {
+      const cafe = getActiveOwnerCafe();
+      const customers = cafe.customers || [];
+      const rows = [
+        ['Customer Name', 'Phone', 'Orders Count', 'Total Spend (LKR)', 'Last Order'],
+        ...customers.map(c => [c.name, c.phone, c.ordersCount, c.totalSpend, c.lastOrderTime])
+      ];
+      const csv = rows.map(r => r.map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${cafe.id}-crm.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('CRM exported as CSV!');
+    }
+
+    function renderOwnerReviewsModeration() {
+      const cafe = getActiveOwnerCafe();
+      const container = document.getElementById('owner-reviews-list');
+      if (!cafe.reviews || cafe.reviews.length === 0) {
+        container.innerHTML = `<p class="text-xs text-zinc-400">No reviews yet.</p>`;
+        return;
+      }
+      container.innerHTML = cafe.reviews.map((r, idx) => `
+        <div class="p-4 rounded-2xl bg-zinc-900 border border-white/10 flex items-start justify-between gap-4">
+          <div>
+            <div class="text-xs font-bold text-white">${r.author} <span class="text-amber-400 ml-1">★ ${r.rating}</span> <span class="text-zinc-500 font-normal ml-1">• ${r.date}</span></div>
+            <p class="text-xs text-zinc-300 mt-1">${r.comment}</p>
+          </div>
+          <button onclick="deleteOwnerReview(${idx})" class="px-2.5 py-1 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-300 text-xs font-bold shrink-0">
+            Delete
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function deleteOwnerReview(idx) {
+      const cafe = getActiveOwnerCafe();
+      cafe.reviews.splice(idx, 1);
+      saveDatabase();
+      renderOwnerReviewsModeration();
+      showToast('Review removed.');
+    }
+
+    // =========================================================================
+    // CLIPBOARD & TOAST HELPERS
+    // =========================================================================
+    function copyTextFallback(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('translate-x-full', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('translate-x-full', 'opacity-0');
+      }, 3200);
+    }
+
+    // =========================================================================
+    // BOOTSTRAP
+    // =========================================================================
+    function renderAll() {
+      renderCityPills();
+      renderExploreCafes();
+      updateHeaderAuthButton();
+    }
+
+    window.onload = function () {
+      loadDatabase();
+      renderAll();
+      checkUrlQrParameters();
+    };
+  </script>
+</body>
+</html>
